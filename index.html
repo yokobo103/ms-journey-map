@@ -12,14 +12,14 @@
 <style>
   :root{
     --bg:#e9eff6; --panel:#ffffff; --panel2:#f2f6fb; --ink:#16202e; --sub:#51637a;
-    --line:#c9d6e4; --cyan:#0e7fa8; --amber:#b96a1e; --violet:#6d4fc2; --rose:#c2455a;
+    --line:#c9d6e4; --cyan:#0e7fa8; --amber:#b96a1e; --violet:#6d4fc2; --rose:#c2455a; --green:#2e7d5b;
     --chip:#eef3f9; --chip-on:#16202e; --chip-on-ink:#eaf4fb;
     --shadow:0 10px 28px rgba(22,32,46,.10);
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0d1622; --panel:#16202e; --panel2:#1b2939; --ink:#eaf4fb; --sub:#9db4c9;
-      --line:#2b3d54; --cyan:#7fd4ee; --amber:#ffb066; --violet:#b18cff; --rose:#ff8fa3;
+      --line:#2b3d54; --cyan:#7fd4ee; --amber:#ffb066; --violet:#b18cff; --rose:#ff8fa3; --green:#7fe0b2;
       --chip:#1e2e42; --chip-on:#eaf4fb; --chip-on-ink:#16202e;
       --shadow:0 10px 28px rgba(0,0,0,.35);
     }
@@ -43,8 +43,8 @@
   .lead b{color:var(--ink)}
   .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--sub)}
   .legend span{display:inline-flex;align-items:center;gap:7px}
-  .swatch{width:26px;height:5px;border-radius:3px;background:var(--cyan)}
-  .swatch.dash{background:repeating-linear-gradient(90deg,var(--sub) 0 5px,transparent 5px 10px);opacity:.6}
+  .swatch{width:34px;height:5px;border-radius:3px;
+    background:linear-gradient(90deg,var(--cyan) 0 25%,var(--amber) 25% 50%,var(--rose) 50% 75%,var(--green) 75% 100%)}
   .swatch.dot{width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--violet)}
 
   section{margin-top:34px}
@@ -98,15 +98,17 @@
   .chip.r1{border-color:var(--cyan);color:var(--cyan)}
   .chip.r2{border-color:var(--amber);color:var(--amber)}
   .chip.r3{border-color:var(--rose);color:var(--rose)}
-  .chip.dim{opacity:.45}
+  .chip.r4{border-color:var(--green);color:var(--green)}
   .map-foot{margin-top:14px;font-size:13.5px;color:var(--sub)}
   .map-foot .k1{color:var(--cyan);font-weight:700}
   .map-foot .k2{color:var(--amber);font-weight:700}
   .map-foot .k3{color:var(--rose);font-weight:700}
+  .map-foot .k4{color:var(--green);font-weight:700}
 
   .route{margin-bottom:16px;--rc:var(--cyan)}
   .route.r2{--rc:var(--amber)}
   .route.r3{--rc:var(--rose)}
+  .route.r4{--rc:var(--green)}
   .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .line-name{
     display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
@@ -141,15 +143,6 @@
   .terminus p b{color:var(--ink)}
   .term-label{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--rc)}
 
-  .route.closed{--rc:var(--sub);opacity:.72;box-shadow:none;border-style:dashed}
-  .route.closed .line-name{background:transparent;color:var(--sub);border:1.5px dashed var(--sub)}
-  .route.closed .track::before{background:repeating-linear-gradient(90deg,var(--sub) 0 7px,transparent 7px 14px);opacity:.55}
-  .route.closed .st::before{border-color:var(--sub)}
-  .badge-closed{
-    font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--sub);
-    border:1.5px solid var(--sub);border-radius:999px;padding:2px 12px;white-space:nowrap;
-  }
-
   .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .room{padding:18px 18px 16px}
   .room .motif{height:54px;display:flex;align-items:center;margin-bottom:10px}
@@ -171,7 +164,6 @@
     .rooms{grid-template-columns:1fr}
     .track{flex-direction:column;gap:14px;margin:18px 0 2px 8px}
     .track::before{left:7px;right:auto;top:6px;bottom:6px;width:5px;height:auto}
-    .route.closed .track::before{background:repeating-linear-gradient(180deg,var(--sub) 0 7px,transparent 7px 14px)}
     .st{text-align:left;display:flex;align-items:flex-start;gap:14px;padding:0}
     .st::before{margin:1px 0 0;flex:0 0 auto}
     .st b{margin-top:0}
@@ -189,8 +181,7 @@
     <h1>旅マップ<span class="q">｜〇〇MSって結局なんなん？</span></h1>
     <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
     <div class="legend" aria-label="凡例">
-      <span><i class="swatch"></i>開通している路線</span>
-      <span><i class="swatch dash"></i>未開通（これから作る路線）</span>
+      <span><i class="swatch"></i>4つの路線</span>
       <span><i class="swatch dot"></i>原理の部屋</span>
     </div>
   </header>
@@ -214,24 +205,24 @@
         <div class="shelf">
           <h3>分離する</h3>
           <div class="chips">
-            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip r3">LC</span><span class="chip dim">なし</span>
+            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip r3">LC</span><span class="chip r4">なし</span>
           </div>
         </div>
         <div class="shelf">
           <h3>イオン化する（壊し方の軸）</h3>
           <div class="chips">
             <span class="chip r1">ICP</span><span class="chip r2">EI</span>
-            <span class="chip r3">ESI</span><span class="chip dim">MALDI</span>
+            <span class="chip r3">ESI</span><span class="chip r4">MALDI</span>
           </div>
         </div>
         <div class="shelf">
           <h3>質量で分ける</h3>
           <div class="chips">
-            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip r3">四重極×2</span><span class="chip dim">TOF</span>
+            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip r3">四重極×2</span><span class="chip r4">TOF</span>
           </div>
         </div>
       </div>
-      <p class="map-foot">いま乗れるのは <span class="k1">LC × ICP × 四重極</span>、<span class="k2">GC × EI × 四重極</span>、<span class="k3">LC × ESI × 四重極×2</span> の3路線。壊し方が違うと、終点で見えるものも変わります。</p>
+      <p class="map-foot">乗れるのは <span class="k1">LC × ICP × 四重極</span>、<span class="k2">GC × EI × 四重極</span>、<span class="k3">LC × ESI × 四重極×2</span>、<span class="k4">なし × MALDI × TOF</span> の4路線。壊し方が違うと、終点で見えるものも変わります。</p>
       <details class="aside">
         <summary>こぼれ話</summary>
         <p>分離・イオン化・質量分離は部品の組み合わせ。同じMSでも、壊し方が違えば見えるものが変わる。</p>
@@ -349,21 +340,39 @@
       </details>
     </div>
 
-    <div class="card route closed" aria-label="未開通路線">
+    <div class="card route r4">
+      <a class="card-link" href="tanpakuzhi-nolv/" aria-label="タンパク質の旅（MALDI-TOF線）に乗車する"></a>
       <div class="route-head">
         <div>
           <span class="line-name">MALDI-TOF 線</span>
           <p class="route-title">タンパク質の旅</p>
           <p class="route-sub">大きな分子をそのまま飛ばし、飛行時間で量る旅。</p>
         </div>
-        <span class="badge-closed">未開通</span>
+        <span class="go">乗車する</span>
       </div>
       <ol class="track">
-        <li class="st"><span><b>マトリックス</b><small>結晶に混ざる</small></span></li>
-        <li class="st"><span><b>レーザー</b><small>一瞬で飛び立つ</small></span></li>
-        <li class="st"><span><b>飛行管</b><small>重いほど遅い</small></span></li>
+        <li class="st"><span><b>試料調製</b><small>マトリックス結晶に混ざる</small></span></li>
+        <li class="st"><span><b>レーザー照射</b><small>一瞬で飛び立つ</small></span></li>
+        <li class="st"><span><b>加速</b><small>電場で押し出される</small></span></li>
+        <li class="st"><span><b>フライトチューブ</b><small>重いほど遅い</small></span></li>
         <li class="st"><span><b>検出器</b><small>到着時刻が質量</small></span></li>
       </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="タンパク質のマススペクトルの模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <g stroke="var(--green)" stroke-width="3">
+            <line x1="34" y1="50" x2="34" y2="38"/><line x1="52" y1="50" x2="52" y2="42"/>
+          </g>
+          <line x1="96" y1="50" x2="96" y2="14" stroke="var(--green)" stroke-width="4"/>
+          <text x="96" y="10" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">[M+H]⁺</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>マススペクトル。</b>ほぼ1価の大きなピークが1本立ち、分子量がそのまま読める。</p>
+      </div>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>微生物のコロニーをそのまま測って指紋照合する同定法として、臨床検査に入っている。マトリックスがレーザーを身代わりに吸うから、大きな分子が壊れずに飛べる。</p>
+      </details>
     </div>
   </section>
 
