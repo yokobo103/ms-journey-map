@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>75→91 マスシフトの裏技</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9eff3;
+        --panel: #ffffff;
+        --panel-2: #f2f6f8;
+        --ink: #15242f;
+        --ink-2: #4c6170;
+        --line: #cfdce3;
+        --accent: #0b7c86;
+        --as: #0e9594;
+        --arcl: #e4572e;
+        --zr: #5b7fb8;
+        --o2: #d64545;
+        --good: #1c7c4d;
+        --warn: #b34a12;
+        --seg-bg: #dde7ec;
+        --seg-on: #15242f;
+        --seg-on-ink: #ffffff;
+        --shadow: 0 10px 30px rgba(21, 48, 64, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c141b;
+          --panel: #15212b;
+          --panel-2: #1a2936;
+          --ink: #e9f1f5;
+          --ink-2: #9db4c1;
+          --line: #2a3d4c;
+          --accent: #35c4cd;
+          --as: #1db9b4;
+          --arcl: #f0703f;
+          --zr: #84a6d8;
+          --o2: #f07070;
+          --good: #4cc38a;
+          --warn: #f59e6c;
+          --seg-bg: #22333f;
+          --seg-on: #e9f1f5;
+          --seg-on-ink: #12202b;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 28px; }
+
+      header.lead { margin: 4px 0 16px; }
+      header.lead h1 {
+        margin: 0; font-size: clamp(24px, 4.2vw, 38px); font-weight: 900;
+        letter-spacing: 0.01em; line-height: 1.25;
+      }
+      header.lead h1 .shift { color: var(--accent); white-space: nowrap; }
+      header.lead p { margin: 8px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.7; max-width: 760px; }
+
+      .layout {
+        display: grid; gap: 16px;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-areas: "stage controls" "below controls";
+        align-items: start;
+      }
+      .stage-card { grid-area: stage; }
+      .controls-card { grid-area: controls; position: sticky; top: 14px; }
+      .below { grid-area: below; display: grid; gap: 16px; }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 18px; box-shadow: var(--shadow);
+      }
+
+      /* ---- stage ---- */
+      .stage-card { padding: 14px 14px 12px; }
+      .stage-labels {
+        display: grid; grid-template-columns: 17fr 20fr 28fr 20fr 15fr;
+        margin-bottom: 4px;
+      }
+      .stage-labels div { text-align: center; min-width: 0; padding: 0 2px; }
+      .stage-labels .name { font-weight: 900; font-size: clamp(12px, 1.8vw, 16px); letter-spacing: 0.04em; }
+      .stage-labels .sub { white-space: nowrap; font-size: clamp(10px, 1.4vw, 12px); color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
+      .stage-labels .sub b { color: var(--accent); font-weight: 700; }
+      canvas#stage { display: block; width: 100%; height: clamp(300px, 38vw, 470px); }
+
+      .detector {
+        border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+      }
+      .detector .count-box { display: flex; align-items: baseline; gap: 8px; }
+      .detector .count-label { font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.06em; }
+      .detector .count-num {
+        font-size: 40px; font-weight: 900; line-height: 1; text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .detector .count-num.pulse { animation: pulse 0.28s ease-out; }
+      @keyframes pulse { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+      .breakdown { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+      .breakdown .item { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+      .dot.as { background: var(--as); } .dot.arcl { background: var(--arcl); } .dot.zr { background: var(--zr); }
+      .bar {
+        flex: 1 1 160px; height: 12px; border-radius: 6px; overflow: hidden;
+        background: var(--seg-bg); display: flex; min-width: 120px;
+      }
+      .bar i { display: block; height: 100%; width: 0; transition: width 0.35s ease; }
+      .bar .b-as { background: var(--as); } .bar .b-arcl { background: var(--arcl); } .bar .b-zr { background: var(--zr); }
+      .verdict { flex: 1 1 100%; font-size: 14.5px; font-weight: 700; line-height: 1.55; }
+      .verdict .tag {
+        display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+        padding: 2px 8px; border-radius: 999px; margin-right: 8px; vertical-align: 2px;
+        background: var(--seg-bg); color: var(--ink-2);
+      }
+      .verdict.good { color: var(--good); }
+      .verdict.bad { color: var(--warn); }
+      .detector .note { flex: 1 1 100%; font-size: 11.5px; color: var(--ink-2); }
+      .stage-tools { margin-left: auto; display: flex; gap: 8px; }
+      .tool-btn {
+        min-height: 38px; padding: 6px 14px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font-size: 13px; font-weight: 700;
+      }
+      .tool-btn:active { transform: translateY(1px); }
+
+      /* ---- controls ---- */
+      .controls-card { padding: 16px 16px 8px; }
+      .controls-card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 900; letter-spacing: 0.06em; }
+      .controls-card .hint { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+      .ctl { padding: 12px 0; border-top: 1px solid var(--line); }
+      .ctl .ctl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .ctl .ctl-name { font-weight: 900; font-size: 15px; }
+      .ctl .ctl-name .where { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; margin-right: 6px; }
+      .ctl .feat { margin: 5px 0 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.65; }
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--seg-bg); border-radius: 12px; padding: 4px; }
+      .seg button {
+        min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2);
+        font-weight: 700; font-size: 14px; padding: 6px 4px; line-height: 1.3;
+      }
+      .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-ink); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+      .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: 0.75; }
+      .slider-row { display: flex; align-items: center; gap: 12px; }
+      .slider-row .end { font-size: 11.5px; color: var(--ink-2); font-weight: 700; flex: none; }
+      input[type="range"] { flex: 1; min-width: 0; height: 38px; accent-color: var(--arcl); }
+      .slider-val { font-weight: 900; font-size: 14px; color: var(--arcl); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+      /* ---- legend / why ---- */
+      .legend-card, .why-card { padding: 16px; }
+      .legend-card h2, .why-card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 900; letter-spacing: 0.06em; }
+      .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+      .legend .row { display: flex; gap: 10px; align-items: flex-start; }
+      .pill {
+        flex: none; margin-top: 1px; color: #fff; font-weight: 900; font-size: 12px;
+        padding: 3px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.02em;
+      }
+      .pill.as { background: var(--as); } .pill.arcl { background: var(--arcl); }
+      .pill.zr { background: var(--zr); } .pill.aso { background: var(--as); box-shadow: inset -9px 0 0 var(--o2); padding-right: 14px; }
+      .legend .desc { font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+      .legend .desc b { color: var(--ink); }
+      .why-card details { border-top: 1px solid var(--line); }
+      .why-card details:first-of-type { border-top: 0; }
+      .why-card summary {
+        min-height: 44px; display: flex; align-items: center; gap: 8px;
+        font-weight: 700; font-size: 14.5px; cursor: pointer; list-style: none; padding: 6px 2px;
+      }
+      .why-card summary::-webkit-details-marker { display: none; }
+      .why-card summary::before {
+        content: "？"; flex: none; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--seg-bg); color: var(--accent); font-weight: 900; font-size: 13px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .why-card details[open] summary::before { background: var(--accent); color: #fff; }
+      .why-card .ans { margin: 0 0 14px 32px; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+      .why-card .ans b { color: var(--ink); }
+      .fineprint { font-size: 11.5px; color: var(--ink-2); line-height: 1.7; margin: 2px 4px 0; }
+      footer.lab { margin-top: 22px; text-align: center; font-size: 12px; color: var(--ink-2); }
+      footer.lab a { color: inherit; text-decoration: none; padding: 8px 6px; display: inline-block; }
+      footer.lab a:hover { text-decoration: underline; }
+
+      @media (max-width: 860px) {
+        .wrap { padding: 14px 12px 24px; }
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas: "stage" "controls" "below";
+        }
+        .stage-card {
+          position: sticky; top: 8px; z-index: 5; padding: 10px 10px 10px;
+        }
+        canvas#stage { height: 300px; }
+        .controls-card { position: static; }
+        .legend { grid-template-columns: 1fr; }
+        .detector .count-num { font-size: 32px; }
+        .stage-tools { margin-left: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .detector .count-num.pulse { animation: none; }
+        .bar i { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="lead">
+        <h1>質量では分けられないものを、<span class="shift">化学で分ける</span></h1>
+        <p>
+          ヒ素 <b><sup>75</sup>As<sup>+</sup></b> と干渉 <b><sup>40</sup>Ar<sup>35</sup>Cl<sup>+</sup></b> は、どちらも m/z 75。
+          四重極のふるいでは分けられません。そこで反応セルに酸素を入れると、As<sup>+</sup> だけが反応して
+          <b><sup>91</sup>AsO<sup>+</sup></b> になり、干渉のいない m/z 91 へ逃げられます。条件を自由に組み替えて、イオンの行方を見てください。
+        </p>
+      </header>
+
+      <div class="layout">
+        <!-- 見るところ -->
+        <section class="card stage-card" aria-label="イオンの旅">
+          <div class="stage-labels">
+            <div><div class="name">イオン源</div><div class="sub">プラズマ</div></div>
+            <div><div class="name">Q1</div><div class="sub" id="label-q1"></div></div>
+            <div><div class="name">反応セル</div><div class="sub" id="label-cell"></div></div>
+            <div><div class="name">Q3</div><div class="sub" id="label-q3"></div></div>
+            <div><div class="name">検出器</div><div class="sub">数える</div></div>
+          </div>
+          <canvas id="stage" aria-label="イオンがQ1、反応セル、Q3を通って検出器へ旅するアニメーション"></canvas>
+
+          <div class="detector" aria-live="polite">
+            <div class="count-box">
+              <span class="count-label">検出器<br />カウント</span>
+              <span class="count-num" id="count-num">0</span>
+            </div>
+            <div class="breakdown">
+              <span class="item"><span class="dot as"></span>ヒ素由来 <b id="cnt-as">0</b></span>
+              <span class="item"><span class="dot arcl"></span>ArCl<sup>+</sup> <b id="cnt-arcl">0</b></span>
+              <span class="item"><span class="dot zr"></span>Zr<sup>+</sup> <b id="cnt-zr">0</b></span>
+            </div>
+            <div class="bar" aria-hidden="true">
+              <i class="b-as" id="bar-as"></i><i class="b-arcl" id="bar-arcl"></i><i class="b-zr" id="bar-zr"></i>
+            </div>
+            <div class="stage-tools">
+              <button class="tool-btn" id="btn-play" type="button">一時停止</button>
+              <button class="tool-btn" id="btn-wave" type="button">もう1波</button>
+            </div>
+            <p class="verdict" id="verdict"><span class="tag">この設定では</span><span id="verdict-text"></span></p>
+            <p class="note" id="wave-note"></p>
+          </div>
+        </section>
+
+        <!-- いじるところ -->
+        <aside class="card controls-card" aria-label="条件を変える">
+          <h2>条件を組み替える</h2>
+          <p class="hint">どれから触っても大丈夫です。変えるたびにイオンの波とカウントは最初からになります。</p>
+
+          <div class="ctl">
+            <div class="ctl-head"><span class="ctl-name"><span class="where">1つ目のふるい</span>Q1</span></div>
+            <p class="feat">反応セルに入る前に、m/z 75 のイオンだけにふるいます。オフだと、もともと m/z 91 のイオンもセルに入ってきます。</p>
+            <div class="seg" role="group" aria-label="Q1の設定">
+              <button type="button" id="q1-on" aria-pressed="true">m/z 75 を通す</button>
+              <button type="button" id="q1-off" aria-pressed="false">オフ<small>シングル四重極相当</small></button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head"><span class="ctl-name"><span class="where">反応セル</span>セルガス</span></div>
+            <p class="feat">酸素と反応するのは As<sup>+</sup> だけ。AsO<sup>+</sup>（m/z 91）になります。ArCl<sup>+</sup> は反応せず m/z 75 のままです。</p>
+            <div class="seg" role="group" aria-label="セルガスの設定">
+              <button type="button" id="gas-none" aria-pressed="true">ガスなし</button>
+              <button type="button" id="gas-o2" aria-pressed="false">O<sub>2</sub><small>酸素を入れる</small></button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head"><span class="ctl-name"><span class="where">最後のふるい</span>Q3</span></div>
+            <p class="feat">検出器の手前で、通す m/z を選びます。ここで選んだ質量のイオンだけが数えられます。</p>
+            <div class="seg" role="group" aria-label="Q3の設定">
+              <button type="button" id="q3-75" aria-pressed="true">m/z 75 を通す</button>
+              <button type="button" id="q3-91" aria-pressed="false">m/z 91 を通す</button>
+            </div>
+          </div>
+
+          <div class="ctl">
+            <div class="ctl-head">
+              <span class="ctl-name"><span class="where">試料</span>塩化物の量</span>
+              <span class="slider-val" id="chloride-val"></span>
+            </div>
+            <p class="feat">試料に塩化物が多いほど、プラズマで <sup>40</sup>Ar<sup>35</sup>Cl<sup>+</sup> がたくさん生まれます。</p>
+            <div class="slider-row">
+              <span class="end">なし</span>
+              <input type="range" id="chloride" min="0" max="10" step="1" value="7" aria-label="塩化物の量（1波あたりのArClイオンの個数）" />
+              <span class="end">多い</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="below">
+          <section class="card legend-card" aria-label="登場するイオン">
+            <h2>登場するイオン</h2>
+            <div class="legend">
+              <div class="row"><span class="pill as"><sup>75</sup>As<sup>+</sup></span>
+                <p class="desc"><b>ヒ素。測りたいもの。</b>1波に5個流れてきます。酸素と反応できます。</p></div>
+              <div class="row"><span class="pill arcl"><sup>40</sup>Ar<sup>35</sup>Cl<sup>+</sup></span>
+                <p class="desc"><b>干渉。</b>プラズマの Ar と試料の Cl から生まれ、As<sup>+</sup> と同じ m/z 75。酸素とは反応しません。</p></div>
+              <div class="row"><span class="pill aso"><sup>91</sup>AsO<sup>+</sup></span>
+                <p class="desc"><b>逃げた先のヒ素。</b>As<sup>+</sup> が O<sub>2</sub> と反応した姿で、m/z は 75 → 91 に増えます。</p></div>
+              <div class="row"><span class="pill zr"><sup>91</sup>Zr<sup>+</sup></span>
+                <p class="desc"><b>もともと m/z 91。</b>1波に4個。Q1 が開いているとセルに入り、Q3 = 91 で AsO<sup>+</sup> と一緒に数えられてしまいます。</p></div>
+            </div>
+          </section>
+
+          <section class="card why-card" aria-label="解説">
+            <h2>なぜ？</h2>
+            <details>
+              <summary>なぜ m/z 75 では分けられないの？</summary>
+              <p class="ans">四重極は「m/z がいくつか」でイオンをふるいます。<sup>75</sup>As<sup>+</sup> も <sup>40</sup>Ar<sup>35</sup>Cl<sup>+</sup> も m/z は 75 なので、ふるいから見れば同じもの。塩化物の多い試料では、ヒ素がなくても m/z 75 に信号が出てしまいます。<b>質量の物差しでは区別がつかない</b>のが出発点です。</p>
+            </details>
+            <details>
+              <summary>なぜ酸素で As<sup>+</sup> だけが動くの？</summary>
+              <p class="ans">反応セルでは質量ではなく<b>化学反応のしやすさ</b>で差がつきます。As<sup>+</sup> は O<sub>2</sub> と反応して AsO<sup>+</sup> になりますが、ArCl<sup>+</sup> はほとんど反応しません。同じ質量でも反応性は違う——その違いを使って、ヒ素だけを m/z 91 へ引っ越しさせるのがマスシフトです。Q3 を 91 に合わせれば、75 に残った干渉はふるい落とされます。</p>
+            </details>
+            <details>
+              <summary>なぜ Q1 で先にふるう必要があるの？</summary>
+              <p class="ans">m/z 91 は、もともとそこにいるイオン（<sup>91</sup>Zr<sup>+</sup> など）にとっても普通の住所です。Q1 なしで Q3 = 91 を見ると、引っ越してきた AsO<sup>+</sup> と、最初から 91 にいた Zr<sup>+</sup> が混ざります。先に Q1 で「75 のイオンだけ」をセルに入れておけば、<b>セルの後で 91 になっているものは、75 から引っ越してきたものだけ</b>。この二段構えが ICP-MS/MS（トリプル四重極）の肝です。</p>
+            </details>
+            <details>
+              <summary>LC-MS/MS の衝突室とは何が違うの？</summary>
+              <p class="ans">骨格は同じ三連四重極でも、セルの仕事が逆です。LC-MS/MS は衝突室でイオンを<b>割って</b>、プロダクトイオンの顔つきで同定・定量します。ICP-MS/MS のマスシフトは、セルでイオンを<b>反応させて質量をずらし</b>、干渉から逃げるために使います。同じ装置の骨格で、セルの使い方が真逆なのが面白いところです。</p>
+            </details>
+          </section>
+
+          <p class="fineprint">※ イオンの個数や反応の進み具合は、仕組みを見るための代表値です。実際の装置では As<sup>+</sup> の一部が未反応のまま残ったり、条件によって生成効率が変わったりします。</p>
+        </div>
+      </div>
+
+      <footer class="lab"><a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a></footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- モデル（描画もカウントも説明も、全部ここから出す） ---------- */
+        var AS_PER_WAVE = 5;
+        var ZR_PER_WAVE = 4;
+        var MZ_IN = { as: 75, arcl: 75, zr: 91 };
+
+        var state = { q1: true, gas: "none", q3: 75, chloride: 7 };
+
+        function mzAfterCell(kind) {
+          if (kind === "as" && state.gas === "o2") return 91;
+          return MZ_IN[kind];
+        }
+        function passesQ1(kind) { return !state.q1 || MZ_IN[kind] === 75; }
+        function passesQ3(kind) { return mzAfterCell(kind) === state.q3; }
+        function reachesDetector(kind) { return passesQ1(kind) && passesQ3(kind); }
+
+        function waveComposition() {
+          return { as: AS_PER_WAVE, arcl: state.chloride, zr: ZR_PER_WAVE };
+        }
+        function expectedPerWave() {
+          var comp = waveComposition(), out = { as: 0, arcl: 0, zr: 0 };
+          for (var k in comp) if (reachesDetector(k)) out[k] = comp[k];
+          return out;
+        }
+
+        /* ---------- DOM ---------- */
+        var $ = function (id) { return document.getElementById(id); };
+        var canvas = $("stage"), ctx = canvas.getContext("2d");
+        var counts = { as: 0, arcl: 0, zr: 0 };
+
+        function verdictFor(exp) {
+          var parts = [];
+          if (exp.as > 0) parts.push("ヒ素");
+          if (exp.arcl > 0) parts.push("ArCl⁺ 干渉");
+          if (exp.zr > 0) parts.push("Zr⁺");
+          if (parts.length === 0) return { text: "何も検出器に届きません。ヒ素は数えられていません。", cls: "bad" };
+          if (exp.as > 0 && parts.length === 1)
+            return { text: "ヒ素だけを数えています。干渉から逃げ切れています。", cls: "good" };
+          if (exp.as === 0)
+            return { text: "ヒ素は届かず、" + parts.join("と") + "だけを数えています。", cls: "bad" };
+          return { text: parts.join("と") + "を一緒に数えています。", cls: "bad" };
+        }
+
+        function refreshLabels() {
+          $("label-q1").innerHTML = state.q1 ? "<b>m/z 75</b> だけ" : "<b>オフ</b>";
+          $("label-cell").innerHTML = state.gas === "o2" ? "<b>O₂</b> あり" : "ガスなし";
+          $("label-q3").innerHTML = "<b>m/z " + state.q3 + "</b> だけ";
+          $("chloride-val").textContent = "ArCl⁺ " + state.chloride + "個／波";
+          var comp = waveComposition();
+          $("wave-note").textContent =
+            "1波 = As⁺ " + comp.as + "個 + ArCl⁺ " + comp.arcl + "個 + Zr⁺ " + comp.zr +
+            "個。カウントは設定を変えると0に戻ります。";
+          var v = verdictFor(expectedPerWave());
+          $("verdict-text").textContent = v.text;
+          $("verdict").className = "verdict " + v.cls;
+          // segmented pressed states
+          $("q1-on").setAttribute("aria-pressed", String(state.q1));
+          $("q1-off").setAttribute("aria-pressed", String(!state.q1));
+          $("gas-none").setAttribute("aria-pressed", String(state.gas === "none"));
+          $("gas-o2").setAttribute("aria-pressed", String(state.gas === "o2"));
+          $("q3-75").setAttribute("aria-pressed", String(state.q3 === 75));
+          $("q3-91").setAttribute("aria-pressed", String(state.q3 === 91));
+        }
+
+        function refreshCounts(pulse) {
+          var total = counts.as + counts.arcl + counts.zr;
+          var num = $("count-num");
+          num.textContent = String(total);
+          $("cnt-as").textContent = String(counts.as);
+          $("cnt-arcl").textContent = String(counts.arcl);
+          $("cnt-zr").textContent = String(counts.zr);
+          var pct = function (n) { return total ? (n / total * 100) + "%" : "0%"; };
+          $("bar-as").style.width = pct(counts.as);
+          $("bar-arcl").style.width = pct(counts.arcl);
+          $("bar-zr").style.width = pct(counts.zr);
+          if (pulse) {
+            num.classList.remove("pulse");
+            void num.offsetWidth;
+            num.classList.add("pulse");
+          }
+        }
+
+        /* ---------- アニメーション ---------- */
+        var TRAVEL = 3400;      // イオン源→検出器 (ms)
+        var SPAWN_SPAN = 1700;  // 1波の放出にかける時間
+        var WAVE_PERIOD = 5300;
+        var simTime = 0, waveStart = 0, queue = [], ions = [], flashes = [];
+        var playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var detectorFlash = 0;
+
+        function shuffle(a) {
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        function buildQueue() {
+          var comp = waveComposition(), kinds = [];
+          for (var k in comp) for (var i = 0; i < comp[k]; i++) kinds.push(k);
+          shuffle(kinds);
+          var lanes = kinds.map(function (_, i) {
+            return kinds.length > 1 ? -0.88 + 1.76 * (i / (kinds.length - 1)) : 0;
+          });
+          shuffle(lanes);
+          queue = kinds.map(function (kind, idx) {
+            return {
+              kind: kind,
+              at: waveStart + (kinds.length > 1 ? idx / (kinds.length - 1) : 0) * SPAWN_SPAN,
+              lane: lanes[idx],
+              phase: Math.random() * Math.PI * 2
+            };
+          });
+        }
+        function resetSim() {
+          counts = { as: 0, arcl: 0, zr: 0 };
+          ions = []; flashes = []; detectorFlash = 0;
+          waveStart = simTime;
+          buildQueue();
+          refreshLabels();
+          refreshCounts(false);
+        }
+
+        // ステージの x 位置（幅に対する割合）
+        var X = { start: 0.105, q1: 0.27, cellL: 0.395, cellC: 0.51, cellR: 0.625, q3: 0.75, det: 0.905 };
+
+        function spawnDue() {
+          while (queue.length && queue[0].at <= simTime) {
+            var q = queue.shift();
+            ions.push({
+              kind: q.kind, lane: q.lane, phase: q.phase,
+              born: q.at, transformed: false, counted: false, dead: false
+            });
+          }
+          if (simTime - waveStart >= WAVE_PERIOD) {
+            waveStart += WAVE_PERIOD;
+            if (simTime - waveStart >= WAVE_PERIOD) waveStart = simTime;
+            buildQueue();
+          }
+        }
+
+        function ionState(ion, W, H) {
+          var cy = H * 0.52, chan = H * 0.205;
+          var p = (simTime - ion.born) / TRAVEL;
+          var x = (X.start + (X.det - X.start) * Math.min(p, 1)) * W;
+          var y = cy + ion.lane * chan + Math.sin(simTime / 380 + ion.phase) * 3;
+          var alpha = 1, blockedAt = null;
+          if (!passesQ1(ion.kind)) blockedAt = X.q1;
+          else if (!passesQ3(ion.kind)) blockedAt = X.q3;
+          if (blockedAt !== null) {
+            var gateX = blockedAt * W;
+            if (x >= gateX - 6) {
+              var t = Math.min(1, (x - (gateX - 6)) / (W * 0.045));
+              x = gateX - 6 + t * W * 0.02;
+              var dir = ion.lane >= 0 ? 1 : -1;
+              y = y + dir * t * t * (chan + 26);
+              alpha = 1 - t;
+              if (t >= 1) ion.dead = true;
+            }
+          }
+          return { x: x, y: y, alpha: alpha, p: p, cy: cy, chan: chan };
+        }
+
+        function step() {
+          spawnDue();
+          var W = canvas.clientWidth, H = canvas.clientHeight;
+          ions.forEach(function (ion) {
+            var s = ionState(ion, W, H);
+            // 反応セル中央で As+ → AsO+
+            if (!ion.transformed && ion.kind === "as" && state.gas === "o2" &&
+                passesQ1(ion.kind) && s.x >= X.cellC * W) {
+              ion.transformed = true;
+              flashes.push({ x: s.x, y: s.y, born: simTime, label: "75 → 91" });
+            }
+            if (!ion.counted && reachesDetector(ion.kind) && s.p >= 1) {
+              ion.counted = true; ion.dead = true;
+              counts[ion.kind]++;
+              detectorFlash = 1;
+              refreshCounts(true);
+            }
+          });
+          ions = ions.filter(function (i) { return !i.dead; });
+          flashes = flashes.filter(function (f) { return simTime - f.born < 900; });
+          detectorFlash = Math.max(0, detectorFlash - 0.045);
+        }
+
+        /* ---------- 描画 ---------- */
+        function palette() {
+          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          return dark ? {
+            ink: "#e9f1f5", sub: "#9db4c1", line: "#35505f", chan: "rgba(120,180,205,0.07)",
+            metal1: "#5a7284", metal2: "#33475a", cellFill: "rgba(240,112,112,0.06)",
+            cellLine: "#4a657a", grid: "rgba(160,195,215,0.10)"
+          } : {
+            ink: "#15242f", sub: "#4c6170", line: "#b9cdd7", chan: "rgba(70,130,160,0.07)",
+            metal1: "#aebfca", metal2: "#71879a", cellFill: "rgba(214,69,69,0.05)",
+            cellLine: "#9db6c4", grid: "rgba(70,120,150,0.12)"
+          };
+        }
+        var KIND_COLOR = { as: "#0e9594", arcl: "#e4572e", zr: "#5b7fb8" };
+        var KIND_LABEL = { as: "As⁺", arcl: "ArCl⁺", zr: "Zr⁺" };
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function drawQuad(cx, cy, chan, W, on, pal) {
+          var rodW = Math.min(132, W * 0.165), rodH = 16;
+          var gap = on ? chan + 14 : chan + 40;
+          ctx.save();
+          ctx.globalAlpha = on ? 1 : 0.35;
+          [-1, 1].forEach(function (dir) {
+            var y = cy + dir * gap - rodH / 2;
+            var g = ctx.createLinearGradient(0, y, 0, y + rodH);
+            g.addColorStop(0, pal.metal1); g.addColorStop(0.5, pal.metal2); g.addColorStop(1, pal.metal1);
+            ctx.fillStyle = g;
+            roundRect(cx - rodW / 2, y, rodW, rodH, 7); ctx.fill();
+            // 奥のロッド（少しずらして立体感）
+            ctx.globalAlpha = (on ? 1 : 0.35) * 0.45;
+            roundRect(cx - rodW / 2 + 7, y + dir * 9, rodW - 14, rodH - 4, 6); ctx.fill();
+            ctx.globalAlpha = on ? 1 : 0.35;
+          });
+          if (on) {
+            // 電場のうねり
+            ctx.strokeStyle = "rgba(53,196,205,0.22)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (var x = cx - rodW / 2; x <= cx + rodW / 2; x += 4) {
+              var yy = cy + Math.sin((x - cx) / 10 + simTime / 240) * chan * 0.30;
+              if (x === cx - rodW / 2) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        var o2Mols = [];
+        for (var i = 0; i < 16; i++) {
+          o2Mols.push({ fx: Math.random(), fy: Math.random() * 2 - 1, ph: Math.random() * 6.28, sp: 0.5 + Math.random() });
+        }
+
+        function draw() {
+          var W = canvas.clientWidth, H = canvas.clientHeight;
+          if (!W || !H) return;
+          var dpr = window.devicePixelRatio || 1;
+          if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+            canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          var pal = palette();
+          var cy = H * 0.52, chan = H * 0.205;
+
+          // 背景グリッド
+          ctx.fillStyle = pal.grid;
+          for (var gx = 18; gx < W; gx += 34)
+            for (var gy = 16; gy < H; gy += 34) { ctx.beginPath(); ctx.arc(gx, gy, 1.3, 0, 6.29); ctx.fill(); }
+
+          // ビームの通り道
+          ctx.fillStyle = pal.chan;
+          roundRect(W * 0.02, cy - chan - 16, W * 0.96, (chan + 16) * 2, 26); ctx.fill();
+
+          // プラズマ（イオン源）
+          var px = W * 0.055;
+          var flame = ctx.createRadialGradient(px, cy, 2, px, cy, H * 0.30);
+          flame.addColorStop(0, "rgba(255,236,180,0.95)");
+          flame.addColorStop(0.35, "rgba(255,150,70,0.75)");
+          flame.addColorStop(0.7, "rgba(150,90,220,0.35)");
+          flame.addColorStop(1, "rgba(150,90,220,0)");
+          ctx.fillStyle = flame;
+          ctx.beginPath();
+          ctx.ellipse(px, cy, W * 0.042 + Math.sin(simTime / 160) * 2.5, H * 0.235, 0, 0, 6.29);
+          ctx.fill();
+          ctx.fillStyle = pal.sub;
+          ctx.font = "700 11px 'Noto Sans JP', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("数千K", px, cy + H * 0.235 + 18);
+
+          // 反応セル
+          var cellX = X.cellL * W, cellW = (X.cellR - X.cellL) * W;
+          var cellY = cy - chan - 30, cellH = (chan + 30) * 2;
+          if (state.gas === "o2") { ctx.fillStyle = pal.cellFill; roundRect(cellX, cellY, cellW, cellH, 18); ctx.fill(); }
+          ctx.strokeStyle = pal.cellLine; ctx.lineWidth = 2;
+          if (state.gas !== "o2") ctx.setLineDash([6, 6]);
+          roundRect(cellX, cellY, cellW, cellH, 18); ctx.stroke();
+          ctx.setLineDash([]);
+          if (state.gas === "o2") {
+            o2Mols.forEach(function (m) {
+              var mx = cellX + 14 + m.fx * (cellW - 28) + Math.sin(simTime / 900 * m.sp + m.ph) * 7;
+              var my = cy + m.fy * (chan + 12) + Math.cos(simTime / 760 * m.sp + m.ph) * 6;
+              ctx.fillStyle = "rgba(214,69,69,0.85)";
+              ctx.beginPath(); ctx.arc(mx - 4.5, my, 4.6, 0, 6.29); ctx.fill();
+              ctx.beginPath(); ctx.arc(mx + 4.5, my, 4.6, 0, 6.29); ctx.fill();
+            });
+            ctx.fillStyle = "#d64545";
+            ctx.font = "900 13px 'Noto Sans JP', sans-serif";
+            ctx.fillText("O₂", X.cellC * W, cellY + 20);
+          }
+
+          // Q1 / Q3
+          drawQuad(X.q1 * W, cy, chan, W, state.q1, pal);
+          drawQuad(X.q3 * W, cy, chan, W, true, pal);
+          if (!state.q1) {
+            ctx.fillStyle = pal.sub;
+            ctx.font = "900 12px 'Noto Sans JP', sans-serif";
+            ctx.fillText("OFF", X.q1 * W, cy - chan - 58);
+          }
+
+          // 検出器
+          var dx = X.det * W + 16;
+          if (detectorFlash > 0) {
+            var dg = ctx.createRadialGradient(dx, cy, 2, dx, cy, 64);
+            dg.addColorStop(0, "rgba(255,214,90," + (0.75 * detectorFlash) + ")");
+            dg.addColorStop(1, "rgba(255,214,90,0)");
+            ctx.fillStyle = dg;
+            ctx.beginPath(); ctx.arc(dx, cy, 64, 0, 6.29); ctx.fill();
+          }
+          ctx.strokeStyle = pal.line; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(dx - 26, cy - chan * 0.78); ctx.lineTo(dx, cy - 20);
+          ctx.moveTo(dx - 26, cy + chan * 0.78); ctx.lineTo(dx, cy + 20);
+          ctx.stroke();
+          var plateG = ctx.createLinearGradient(dx, 0, dx + 12, 0);
+          plateG.addColorStop(0, pal.metal1); plateG.addColorStop(1, pal.metal2);
+          ctx.fillStyle = plateG;
+          roundRect(dx, cy - chan - 14, 12, (chan + 14) * 2, 5); ctx.fill();
+
+          // 変換フラッシュ
+          flashes.forEach(function (f) {
+            var t = (simTime - f.born) / 900;
+            ctx.save();
+            ctx.globalAlpha = 1 - t;
+            ctx.strokeStyle = "#d64545"; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(f.x, f.y, 14 + t * 22, 0, 6.29); ctx.stroke();
+            ctx.fillStyle = "#d64545";
+            ctx.font = "900 13px 'Noto Sans JP', sans-serif";
+            ctx.fillText(f.label, f.x, f.y - 24 - t * 14);
+            ctx.restore();
+          });
+
+          // イオン
+          var scale = Math.max(0.78, Math.min(1, W / 760));
+          ions.forEach(function (ion) {
+            var s = ionState(ion, W, H);
+            if (s.alpha <= 0) return;
+            var label = ion.transformed ? "AsO⁺" : KIND_LABEL[ion.kind];
+            var color = KIND_COLOR[ion.kind];
+            ctx.save();
+            ctx.globalAlpha = s.alpha;
+            // 軌跡
+            ctx.strokeStyle = color; ctx.globalAlpha = s.alpha * 0.35;
+            ctx.lineWidth = 3; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(s.x - 30 * scale, s.y); ctx.lineTo(s.x - 8 * scale, s.y); ctx.stroke();
+            ctx.globalAlpha = s.alpha;
+            // 本体ピル
+            ctx.font = "900 " + Math.round(12 * scale) + "px 'Noto Sans JP', sans-serif";
+            var tw = ctx.measureText(label).width;
+            var pw = tw + 16 * scale, ph = 22 * scale;
+            ctx.shadowColor = color; ctx.shadowBlur = 10;
+            ctx.fillStyle = color;
+            roundRect(s.x - pw / 2, s.y - ph / 2, pw, ph, ph / 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            if (ion.transformed) {
+              ctx.fillStyle = "#d64545";
+              ctx.beginPath(); ctx.arc(s.x + pw / 2 - 2, s.y - ph / 2 + 2, 6 * scale, 0, 6.29); ctx.fill();
+              ctx.fillStyle = "#fff";
+              ctx.font = "900 " + Math.round(9 * scale) + "px 'Noto Sans JP', sans-serif";
+              ctx.fillText("O", s.x + pw / 2 - 2, s.y - ph / 2 + 5.5 * scale);
+            }
+            ctx.fillStyle = "#fff";
+            ctx.font = "900 " + Math.round(12 * scale) + "px 'Noto Sans JP', sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, s.x, s.y + 0.5);
+            ctx.restore();
+          });
+          ctx.textBaseline = "alphabetic";
+        }
+
+        var lastTs = null;
+        function frame(ts) {
+          if (lastTs === null) lastTs = ts;
+          var dt = Math.min(64, ts - lastTs);
+          lastTs = ts;
+          if (playing) { simTime += dt; step(); }
+          draw();
+          requestAnimationFrame(frame);
+        }
+
+        /* ---------- 操作 ---------- */
+        function setState(patch) {
+          for (var k in patch) state[k] = patch[k];
+          resetSim();
+        }
+        $("q1-on").addEventListener("click", function () { setState({ q1: true }); });
+        $("q1-off").addEventListener("click", function () { setState({ q1: false }); });
+        $("gas-none").addEventListener("click", function () { setState({ gas: "none" }); });
+        $("gas-o2").addEventListener("click", function () { setState({ gas: "o2" }); });
+        $("q3-75").addEventListener("click", function () { setState({ q3: 75 }); });
+        $("q3-91").addEventListener("click", function () { setState({ q3: 91 }); });
+
+        var sliderTimer = null;
+        $("chloride").addEventListener("input", function (e) {
+          state.chloride = Number(e.target.value);
+          refreshLabels();
+          clearTimeout(sliderTimer);
+          sliderTimer = setTimeout(resetSim, 220);
+        });
+
+        var btnPlay = $("btn-play");
+        function refreshPlayBtn() { btnPlay.textContent = playing ? "一時停止" : "再生"; }
+        btnPlay.addEventListener("click", function () { playing = !playing; refreshPlayBtn(); });
+        $("btn-wave").addEventListener("click", function () {
+          if (!playing) { playing = true; refreshPlayBtn(); }
+          resetSim();
+        });
+
+        resetSim();
+        refreshPlayBtn();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>

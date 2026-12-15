@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>旅マップ｜〇〇MSって結局なんなん？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e9eff6; --panel:#ffffff; --panel2:#f2f6fb; --ink:#16202e; --sub:#51637a;
+    --line:#c9d6e4; --cyan:#0e7fa8; --amber:#b96a1e; --violet:#6d4fc2; --rose:#c2455a;
+    --chip:#eef3f9; --chip-on:#16202e; --chip-on-ink:#eaf4fb;
+    --shadow:0 10px 28px rgba(22,32,46,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1622; --panel:#16202e; --panel2:#1b2939; --ink:#eaf4fb; --sub:#9db4c9;
+      --line:#2b3d54; --cyan:#7fd4ee; --amber:#ffb066; --violet:#b18cff; --rose:#ff8fa3;
+      --chip:#1e2e42; --chip-on:#eaf4fb; --chip-on-ink:#16202e;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:1060px;margin:0 auto;padding:28px 20px 40px}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
+
+  header{margin:6px 0 26px}
+  h1{font-size:clamp(30px,5.4vw,44px);font-weight:900;letter-spacing:.02em;margin:0 0 6px}
+  h1 .q{color:var(--cyan)}
+  .lead{color:var(--sub);font-size:15.5px;margin:0;max-width:44em}
+  .lead b{color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--sub)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:26px;height:5px;border-radius:3px;background:var(--cyan)}
+  .swatch.dash{background:repeating-linear-gradient(90deg,var(--sub) 0 5px,transparent 5px 10px);opacity:.6}
+  .swatch.dot{width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--violet)}
+
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .step{
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
+    background:var(--chip-on);color:var(--chip-on-ink);
+    border-radius:999px;padding:2px 12px;white-space:nowrap;
+  }
+  h2{font-size:22px;font-weight:900;margin:0}
+  .sec-note{color:var(--sub);font-size:13.5px;margin:0}
+
+  .card{
+    display:block;background:var(--panel);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:20px 22px;
+    transition:transform .18s ease,border-color .18s ease;
+  }
+  a.card:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  .go{font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap}
+  .go::after{content:" →"}
+
+  .map-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .map-title{font-size:clamp(20px,3.4vw,27px);font-weight:900;margin:0}
+  .map-sub{color:var(--sub);font-size:14px;margin:4px 0 0}
+  .shelves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:18px}
+  .shelf{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .shelf h3{margin:0 0 9px;font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;
+    background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:2px 11px;
+  }
+  .chip.r1{border-color:var(--cyan);color:var(--cyan)}
+  .chip.r2{border-color:var(--amber);color:var(--amber)}
+  .chip.dim{opacity:.45}
+  .map-foot{margin-top:14px;font-size:13.5px;color:var(--sub)}
+  .map-foot .k1{color:var(--cyan);font-weight:700}
+  .map-foot .k2{color:var(--amber);font-weight:700}
+
+  .route{margin-bottom:16px;--rc:var(--cyan)}
+  .route.r2{--rc:var(--amber)}
+  .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .line-name{
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
+    color:#fff;background:var(--rc);border-radius:6px;padding:1px 10px;margin-bottom:6px;
+  }
+  @media (prefers-color-scheme: dark){ .line-name{color:#0d1622} }
+  .route-title{font-size:clamp(19px,3.2vw,25px);font-weight:900;margin:0}
+  .route-sub{color:var(--sub);font-size:14px;margin:3px 0 0}
+  .track{
+    position:relative;display:flex;justify-content:space-between;
+    margin:26px 6px 4px;padding:0;list-style:none;
+  }
+  .track::before{
+    content:"";position:absolute;left:4px;right:4px;top:7px;height:5px;border-radius:3px;
+    background:var(--rc);
+  }
+  .st{position:relative;flex:1;text-align:center;padding:0 2px}
+  .st::before{
+    content:"";display:block;width:13px;height:13px;margin:0 auto;border-radius:50%;
+    background:var(--panel);border:4px solid var(--rc);position:relative;z-index:1;
+    transition:transform .15s ease;
+  }
+  a.route:hover .st::before{transform:scale(1.25)}
+  .st b{display:block;font-size:13px;font-weight:700;margin-top:8px;line-height:1.4}
+  .st small{display:block;font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:1px}
+  .terminus{
+    display:flex;gap:16px;align-items:center;margin-top:18px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;
+  }
+  .terminus svg{flex:0 0 auto}
+  .terminus p{margin:0;font-size:13.5px;color:var(--sub)}
+  .terminus p b{color:var(--ink)}
+  .term-label{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--rc)}
+
+  .route.closed{--rc:var(--sub);opacity:.72;box-shadow:none;border-style:dashed}
+  .route.closed .line-name{background:transparent;color:var(--sub);border:1.5px dashed var(--sub)}
+  .route.closed .track::before{background:repeating-linear-gradient(90deg,var(--sub) 0 7px,transparent 7px 14px);opacity:.55}
+  .route.closed .st::before{border-color:var(--sub)}
+  .badge-closed{
+    font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--sub);
+    border:1.5px solid var(--sub);border-radius:999px;padding:2px 12px;white-space:nowrap;
+  }
+
+  .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .room{padding:18px 18px 16px}
+  .room .motif{height:54px;display:flex;align-items:center;margin-bottom:10px}
+  .room h3{margin:0 0 5px;font-size:16.5px;font-weight:900;line-height:1.45}
+  .room p{margin:0 0 10px;font-size:13.5px;color:var(--sub)}
+
+  .source{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .source h3{margin:0;font-size:18px;font-weight:900}
+  .source p{margin:3px 0 0;font-size:13.5px;color:var(--sub)}
+
+  footer{margin-top:44px;text-align:center;font-size:13px;color:var(--sub)}
+  footer a{display:inline-block;padding:8px 10px;font-weight:700}
+  footer a:hover{color:var(--cyan)}
+
+  @media (max-width:760px){
+    main{padding:20px 14px 32px}
+    .shelves{grid-template-columns:1fr}
+    .rooms{grid-template-columns:1fr}
+    .track{flex-direction:column;gap:14px;margin:18px 0 2px 8px}
+    .track::before{left:7px;right:auto;top:6px;bottom:6px;width:5px;height:auto}
+    .route.closed .track::before{background:repeating-linear-gradient(180deg,var(--sub) 0 7px,transparent 7px 14px)}
+    .st{text-align:left;display:flex;align-items:flex-start;gap:14px;padding:0}
+    .st::before{margin:1px 0 0;flex:0 0 auto}
+    .st b{margin-top:0}
+    .terminus{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card,.st::before{transition:none}
+    a.card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>旅マップ<span class="q">｜〇〇MSって結局なんなん？</span></h1>
+    <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
+    <div class="legend" aria-label="凡例">
+      <span><i class="swatch"></i>開通している路線</span>
+      <span><i class="swatch dash"></i>未開通（これから作る路線）</span>
+      <span><i class="swatch dot"></i>原理の部屋</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-map">
+    <div class="sec-head">
+      <span class="step">1 地図</span>
+      <h2 id="h-map">全体像を見る</h2>
+      <p class="sec-note">MSは「分離 × イオン化 × 質量分離」の組み合わせでできている</p>
+    </div>
+    <a class="card" href="mstutehe-wojian-teru/">
+      <div class="map-top">
+        <div>
+          <p class="map-title">MSって何を見てる？</p>
+          <p class="map-sub">組み合わせ実験室 — 3つの棚から自由に組み合わせて、成立する組み合わせと、成立しない理由を触って確かめる。</p>
+        </div>
+        <span class="go">実験室へ</span>
+      </div>
+      <div class="shelves">
+        <div class="shelf">
+          <h3>分離する</h3>
+          <div class="chips">
+            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip dim">なし</span>
+          </div>
+        </div>
+        <div class="shelf">
+          <h3>イオン化する（壊し方の軸）</h3>
+          <div class="chips">
+            <span class="chip r1">ICP</span><span class="chip r2">EI</span>
+            <span class="chip dim">ESI</span><span class="chip dim">MALDI</span>
+          </div>
+        </div>
+        <div class="shelf">
+          <h3>質量で分ける</h3>
+          <div class="chips">
+            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip dim">TOF</span>
+          </div>
+        </div>
+      </div>
+      <p class="map-foot">いま乗れるのは <span class="k1">LC × ICP × 四重極</span> と <span class="k2">GC × EI × 四重極</span> の2路線。壊し方が違うと、終点で見えるものも変わります。</p>
+    </a>
+  </section>
+
+  <section aria-labelledby="h-routes">
+    <div class="sec-head">
+      <span class="step">2 旅</span>
+      <h2 id="h-routes">路線に乗る</h2>
+      <p class="sec-note">1個の分子目線で、入口から終点まで</p>
+    </div>
+
+    <a class="card route" href="arusenobetainnolv/">
+      <div class="route-head">
+        <div>
+          <span class="line-name">LC-ICP-MS 線</span>
+          <p class="route-title">アルセノベタインの旅</p>
+          <p class="route-sub">魚介に含まれるヒ素化合物。プラズマで原子まで分解されてしまう旅。</p>
+        </div>
+        <span class="go">乗車する</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>LCカラム</b><small>形態ごとに分かれる</small></span></li>
+        <li class="st"><span><b>ネブライザー</b><small>霧になる</small></span></li>
+        <li class="st"><span><b>プラズマ</b><small>原子まで分解</small></span></li>
+        <li class="st"><span><b>サンプリングコーン</b><small>真空へ吸い込まれる</small></span></li>
+        <li class="st"><span><b>四重極</b><small>m/z 75だけ通過</small></span></li>
+      </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="m/z 75クロマトグラムの模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <path d="M6 50 L34 50 Q42 50 46 30 Q50 12 54 30 Q58 50 66 50 L88 50 Q94 50 97 38 Q100 28 103 38 Q106 50 112 50 L128 50"
+                fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="54" y="10" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">m/z 75</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>m/z 75 クロマトグラム。</b>分子の姿はプラズマで消えるので、同定は保持時間、定量はピーク面積で。</p>
+      </div>
+    </a>
+
+    <a class="card route r2" href="kahueinnolv/">
+      <div class="route-head">
+        <div>
+          <span class="line-name">GC-EI-MS 線</span>
+          <p class="route-title">カフェインの旅</p>
+          <p class="route-sub">注入口で気化し、電子ビームで砕かれる旅。砕け方が名刺になる。</p>
+        </div>
+        <span class="go">乗車する</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>注入口</b><small>気化する</small></span></li>
+        <li class="st"><span><b>GCカラム</b><small>揮発性で分かれる</small></span></li>
+        <li class="st"><span><b>EI</b><small>電子ビームで砕く</small></span></li>
+        <li class="st"><span><b>四重極スキャン</b><small>m/zをなめる</small></span></li>
+      </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="カフェインのマススペクトルの模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <g stroke="var(--amber)" stroke-width="3">
+            <line x1="22" y1="50" x2="22" y2="34"/><line x1="40" y1="50" x2="40" y2="24"/>
+            <line x1="58" y1="50" x2="58" y2="38"/><line x1="76" y1="50" x2="76" y2="18"/>
+            <line x1="94" y1="50" x2="94" y2="30"/>
+          </g>
+          <line x1="114" y1="50" x2="114" y2="12" stroke="var(--amber)" stroke-width="4"/>
+          <text x="114" y="9" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">194</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>マススペクトルの指紋。</b>分子イオン m/z 194 とフラグメントの並びで、カフェインだと分かる。</p>
+      </div>
+    </a>
+
+    <div class="card route closed" aria-label="未開通路線">
+      <div class="route-head">
+        <div>
+          <span class="line-name">LC-ESI-MS/MS 線</span>
+          <p class="route-title">薬物の旅</p>
+          <p class="route-sub">分子を壊さずイオン化し、選んで砕いて、もう一度選ぶ。血中薬物濃度の定量へ。</p>
+        </div>
+        <span class="badge-closed">未開通</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>LCカラム</b></span></li>
+        <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
+        <li class="st"><span><b>Q1</b><small>親イオンを選ぶ</small></span></li>
+        <li class="st"><span><b>衝突セル</b><small>ここで砕く</small></span></li>
+        <li class="st"><span><b>Q3</b><small>子イオンを選ぶ</small></span></li>
+      </ol>
+    </div>
+
+    <div class="card route closed" aria-label="未開通路線">
+      <div class="route-head">
+        <div>
+          <span class="line-name">MALDI-TOF 線</span>
+          <p class="route-title">タンパク質の旅</p>
+          <p class="route-sub">大きな分子をそのまま飛ばし、飛行時間で量る旅。</p>
+        </div>
+        <span class="badge-closed">未開通</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>マトリックス</b><small>結晶に混ざる</small></span></li>
+        <li class="st"><span><b>レーザー</b><small>一瞬で飛び立つ</small></span></li>
+        <li class="st"><span><b>飛行管</b><small>重いほど遅い</small></span></li>
+        <li class="st"><span><b>検出器</b><small>到着時刻が質量</small></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rooms">
+    <div class="sec-head">
+      <span class="step">3 原理の部屋</span>
+      <h2 id="h-rooms">装置そのものを触る</h2>
+      <p class="sec-note">旅の途中で気になった駅を、単体でじっくり</p>
+    </div>
+    <div class="rooms">
+      <a class="card room" href="si-zhong-ji-mstutehe-wojian-teru/">
+        <div class="motif">
+          <svg width="86" height="54" viewBox="0 0 86 54" role="img" aria-label="四重極の模式図">
+            <g fill="var(--violet)">
+              <circle cx="43" cy="9" r="7"/><circle cx="43" cy="45" r="7"/>
+              <circle cx="25" cy="27" r="7"/><circle cx="61" cy="27" r="7"/>
+            </g>
+            <path d="M8 27 Q18 16 28 27 T48 27 T68 27 T84 27" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <h3>四重極MSって何を見てる？</h3>
+        <p>4本のロッドの間でイオンが踊り、特定の m/z だけが安定軌道で通り抜ける。</p>
+        <span class="go">部屋へ</span>
+      </a>
+      <a class="card room" href="icptutehe-wojian-teru/">
+        <div class="motif">
+          <svg width="86" height="54" viewBox="0 0 86 54" role="img" aria-label="プラズマの模式図">
+            <path d="M18 46 Q30 14 46 8 Q44 24 54 30 Q66 38 68 46 Z" fill="var(--amber)" opacity=".85"/>
+            <path d="M32 46 Q38 28 47 24 Q46 34 52 38 Q58 42 58 46 Z" fill="var(--cyan)"/>
+            <line x1="8" y1="50" x2="78" y2="50" stroke="var(--line)" stroke-width="2"/>
+          </svg>
+        </div>
+        <h3>ICPって何を見てる？</h3>
+        <p>霧 → 原子 → イオン。石英トーチとRFコイルの中で起きていること。</p>
+        <span class="go">部屋へ</span>
+      </a>
+      <a class="card room" href="75-91-masusihutonoli-ji/">
+        <div class="motif">
+          <svg width="110" height="54" viewBox="0 0 110 54" role="img" aria-label="m/z 75から91へのマスシフトの模式図">
+            <text x="6" y="34" font-size="19" font-weight="700" fill="var(--rose)" font-family="IBM Plex Mono,monospace">75</text>
+            <path d="M42 27 L66 27" stroke="var(--sub)" stroke-width="2.5"/>
+            <path d="M60 20 L68 27 L60 34" fill="none" stroke="var(--sub)" stroke-width="2.5"/>
+            <text x="74" y="34" font-size="19" font-weight="700" fill="var(--cyan)" font-family="IBM Plex Mono,monospace">91</text>
+            <text x="55" y="13" text-anchor="middle" font-size="11" fill="var(--sub)">+ O₂</text>
+          </svg>
+        </div>
+        <h3>75→91 マスシフトの裏技</h3>
+        <p>As⁺ を酸素と反応させて、ArCl⁺ の邪魔から逃げる。ICP-MS/MSの小技。</p>
+        <span class="go">部屋へ</span>
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-source">
+    <div class="sec-head">
+      <span class="step">源流</span>
+      <h2 id="h-source">旅の始まり</h2>
+    </div>
+    <a class="card source" href="https://yokobo103.github.io/hplc-journey/" target="_blank" rel="noopener">
+      <div>
+        <h3>分子の旅｜シミュレーションで感じるクロマトグラフィー</h3>
+        <p>MSではないけれど、源流はここ。カラムの中で分子が分かれていく様子を、分子目線で。</p>
+      </div>
+      <span class="go">公開ページへ</span>
+    </a>
+  </section>
+
+  <footer>
+    <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a>
+  </footer>
+</main>
+</body>
+</html>
