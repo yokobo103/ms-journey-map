@@ -307,22 +307,22 @@
     </div>
 
     <div class="card route r3">
-      <a class="card-link" href="yao-wu-nolv/" aria-label="薬物の旅（LC-ESI-MS/MS線）に乗車する"></a>
+      <a class="card-link" href="yao-wu-nolv/" aria-label="代謝物の旅（LC-ESI-MS/MS線）に乗車する"></a>
       <div class="route-head">
         <div>
           <span class="line-name">LC-ESI-MS/MS 線</span>
-          <p class="route-title">薬物の旅</p>
-          <p class="route-sub">分子を壊さずイオン化し、選んで砕いて、もう一度選ぶ。血中薬物濃度の定量へ。</p>
+          <p class="route-title">代謝物の旅</p>
+          <p class="route-sub">体の中で生まれた代謝物に乗る旅。親薬物とマトリックスが同居する中を、選んで砕いて、もう一度選ぶ。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
       <ol class="track">
-        <li class="st"><span><b>LCカラム</b><small>マトリックスから分かれる</small></span></li>
+        <li class="st"><span><b>LCカラム</b><small>代謝物は親薬物より早く出る</small></span></li>
         <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
-        <li class="st"><span><b>Q1</b><small>親イオンを選ぶ</small></span></li>
+        <li class="st"><span><b>Q1</b><small>代謝物のイオンを選ぶ</small></span></li>
         <li class="st"><span><b>コリジョンセル</b><small>ここで砕く</small></span></li>
-        <li class="st"><span><b>Q3</b><small>子イオンを選ぶ</small></span></li>
-        <li class="st"><span><b>検出器</b><small>この薬だけ数える</small></span></li>
+        <li class="st"><span><b>Q3</b><small>そのかけらを選ぶ</small></span></li>
+        <li class="st"><span><b>検出器</b><small>この代謝物だけ数える</small></span></li>
       </ol>
       <div class="terminus">
         <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="MRMクロマトグラムの模式図">
@@ -332,11 +332,11 @@
           <text x="70" y="10" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">MRM</text>
         </svg>
         <p><span class="term-label">終点で見えるもの</span><br>
-        <b>MRMクロマトグラムのピーク。</b>複雑な試料の中から、この薬だけの信号が1本のピークとして立つ。</p>
+        <b>MRMクロマトグラムのピーク。</b>親薬物やマトリックスが同居する試料の中から、この代謝物だけの信号が1本のピークとして立つ。</p>
       </div>
       <details class="aside">
         <summary>こぼれ話</summary>
-        <p>血中薬物濃度や残留農薬など、複雑な試料の中の微量成分を狙い撃ちするのがMRMの仕事。Q1とQ3の二重の鍵で、邪魔者を二度振り落とす。</p>
+        <p>代謝物を測ると、体がどれだけ薬に曝されたか、代謝の速さにどれだけ個人差があるかが見えてくる。注意点は抱合体がイオン源で親薬物に戻ってしまう紛れ込み（in-source conversion）で、だからこそLCで先に時間を分けておく。</p>
       </details>
     </div>
 

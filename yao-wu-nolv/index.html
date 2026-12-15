@@ -113,6 +113,7 @@
   .species button .fm{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
   .species button.on{outline:2px solid var(--sp,var(--amber));outline-offset:-2px;background:var(--panel)}
   .species .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--sp,#888)}
+  .species-feature{margin:10px 0 0;background:var(--chip);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.6;font-weight:700}
   .species-note{margin:9px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.6}
   .species-note .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 2px}
   .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
@@ -161,7 +162,7 @@
 <div class="wrap">
   <header class="top">
     <h1>薬物の旅</h1>
-    <p>薬物混合物（併用薬・代謝物入り）の血漿の中で、薬物分子1個に乗って LC → ESI → Q1 → 衝突 → Q3 を通り抜ける（LC-ESI-MS/MS）</p>
+    <p>代謝物分子1個に乗って、親薬物と血漿マトリックスの中から LC → ESI → Q1 → 衝突 → Q3 を通り抜ける（LC-ESI-MS/MS）</p>
   </header>
 
   <div class="layout">
@@ -196,8 +197,9 @@
 
     <div class="side">
       <section class="card" aria-label="乗る分子">
-        <h3>どの薬に乗る？</h3>
+        <h3>どの代謝物に乗る？</h3>
         <div class="species" id="speciesBtns"></div>
+        <p class="species-feature" id="speciesFeature"></p>
         <p class="species-note" id="speciesNote"></p>
       </section>
 
@@ -244,11 +246,11 @@
         <details class="spill">
           <summary>こぼれ話</summary>
           <div class="spill-body">
-            <p><b>この分析法が効く場面</b>　血の中の薬は、タンパクや塩や脂質の海にほんの少しだけ溶けている。LC-ESI-MS/MS はその海から「この薬だけ」を二重の鍵（前駆イオン→プロダクトイオン）で数えられるので、血中濃度のモニタリング、ドーピング検査、食品中の残留農薬、法医学の薬物検査で主役になる。</p>
-            <p><b>アセトアミノフェンって何？</b>　解熱鎮痛薬の代表格。分子量151の小さな分子で、血中では代謝物と一緒にいる。過量服薬では血中濃度が治療方針を決めるので、速く正確に測ることがそのまま医療になる。</p>
-            <p><b>「二重の鍵」の話</b>　Q1 の鍵だけでは、同じ m/z の別人と区別できない。壊して出てくる破片（プロダクトイオン）まで一致して、はじめて「本人」と言える。MRM はその照合を毎秒何十回も繰り返している。</p>
-            <p><b>代謝物が「元の薬」に戻って紛れ込む</b>　グルクロン酸抱合体のような代謝物は、イオン源の中で抱合が外れて元の薬のイオン（同じ m/z）に戻ることがある（in-source conversion）。そうなると Q1 も Q3 も鍵が合ってしまうので、紛れ込みを防ぐ最後の砦は「LCで代謝物と時間をずらしておくこと」。保持時間が近い相手ほど、この分離が効いてくる。</p>
-            <p><b>イオンサプレッションの怖さ</b>　一緒に溶け出た成分が ESI の液滴で電荷を奪い合うと、薬の量が同じでも信号だけが落ちる。「ピークが小さい＝量が少ない」とは限らない、がこの世界の合言葉。</p>
+            <p><b>なぜ代謝物を測るのか</b>　薬の効き目や体の負担は、親薬物の量だけでは決まらない。代謝の速さには個人差（酵素の遺伝型、肝機能、併用薬）があって、代謝物と親の比を見ると「この人の体で代謝がどれだけ進んでいるか」が読める。活性代謝物が効く薬では代謝物こそが本体だし、毒性代謝物の経路を追うときも代謝物が主役になる。</p>
+            <p><b>アセトアミノフェンの代謝地図</b>　大半はグルクロン酸抱合と硫酸抱合で水に溶けやすくされて尿へ出ていく。少量はCYPで毒性の強いNAPQIになり、通常はグルタチオン抱合で解毒される。過量服薬で解毒が追いつかなくなると肝障害につながるので、血中濃度と代謝物の姿がそのまま治療方針の材料になる。</p>
+            <p><b>代謝物が「親」に戻って紛れ込む</b>　グルクロン酸抱合体のような代謝物は、イオン源の中で抱合が外れて親薬物のイオン（親と同じ m/z）に戻ることがある（in-source conversion）。親薬物を測るMRMでは鍵が合ってしまうので、紛れ込みを防ぐ最後の砦は「LCで代謝物と親の時刻をずらしておくこと」。代謝物は親より早く出るので、紛れ込んだ信号は親本来のピークとは違う時刻に現れて見分けられる。重なってしまうと親の量を過大評価する。</p>
+            <p><b>「二重の鍵」の話</b>　Q1 の鍵だけでは、同じ m/z の別人と区別できない。壊して出てくる破片（プロダクトイオン）まで一致して、はじめて「本人」と言える。抱合体ではプロダクトイオンが親の姿と同じ m/z になるので、Q1で代謝物を選んでいたことと保持時間がセットで効く。MRM はその照合を毎秒何十回も繰り返している。</p>
+            <p><b>イオンサプレッションの怖さ</b>　一緒に溶け出た成分が ESI の液滴で電荷を奪い合うと、代謝物の量が同じでも信号だけが落ちる。「ピークが小さい＝量が少ない」とは限らない、がこの世界の合言葉。</p>
           </div>
         </details>
       </section>
@@ -270,20 +272,26 @@ window.addEventListener('error',function(e){
 
 /* ---------- data (代表値) ---------- */
 var SPECIES={
-  apap:{name:'アセトアミノフェン', short:'アセトアミノフェン',
-       formula:'C₈H₉NO₂ ・ 分子量151', ret:2.1, precursor:152, product:110, ceOpt:22,
-       hex:0xd98a3d, css:'#b06a2c', cssDark:'#eda55c', labelColor:'#ffd2a8',
-       note:'解熱鎮痛薬。極性が高めでカラムに長く留まらず、早く出てくる。前駆イオン m/z 152 → プロダクト 110 が定量の鍵（代表値）。'},
-  meto:{name:'メトプロロール', short:'メトプロロール',
-       formula:'C₁₅H₂₅NO₃ ・ 分子量267', ret:3.4, precursor:268, product:116, ceOpt:26,
+  gluc:{name:'グルクロン酸抱合体', short:'グルクロン酸抱合体',
+       formula:'C₁₄H₁₇NO₈ ・ 分子量327', ret:1.8, precursor:326, product:150, ceOpt:20,
+       ion:'[M−H]−', mode:'ネガティブ', parentMz:150, parentIon:'[M−H]−', conv:3,
+       feature:'特徴：極性が高く親より早く出る／ネガティブモード向き／イオン源で親に戻りやすい',
+       hex:0xe05299, css:'#c93a7d', cssDark:'#f07bb0', labelColor:'#ffc2da',
+       note:'アセトアミノフェンの主代謝物。グルクロン酸が付いて極性が上がり、親薬物（保持2.1分）より早く出てくる。酸性基をもつのでネガティブモードが向き、前駆イオン [M−H]− m/z 326 → プロダクト 150（抱合が外れた親の姿）が定量の鍵（代表値）。イオン源で親に戻る変換が目立つのもこの抱合体。'},
+  sulf:{name:'硫酸抱合体', short:'硫酸抱合体',
+       formula:'C₈H₉NO₅S ・ 分子量231', ret:1.5, precursor:230, product:150, ceOpt:14,
+       ion:'[M−H]−', mode:'ネガティブ', parentMz:150, parentIon:'[M−H]−', conv:2,
+       feature:'特徴：さらに極性が高く一番早く出る／ネガティブモード／割れ方は硫酸基が外れるだけと単純',
        hex:0x2fbfa0, css:'#159a7c', cssDark:'#3ecfae', labelColor:'#a8ecd8',
-       note:'β遮断薬。アミンをもつので ESI でよくイオン化する。前駆イオン m/z 268 → プロダクト 116 が定量の鍵（代表値）。'},
-  diaz:{name:'ジアゼパム', short:'ジアゼパム',
-       formula:'C₁₆H₁₃ClN₂O ・ 分子量284', ret:5.8, precursor:285, product:193, ceOpt:30,
+       note:'硫酸抱合でさらに極性が高く、親薬物よりずっと早く出てくる。強い酸性基をもつのでネガティブモードで測り、前駆イオン [M−H]− m/z 230 → プロダクト 150 が定量の鍵（代表値）。衝突では硫酸基が外れる単純な割れ方をするので、少ないエネルギーで足りる。'},
+  act:{name:'活性代謝物（酸化体）', short:'活性代謝物（酸化体）',
+       formula:'C₈H₇NO₂ ・ 分子量149', ret:2.0, precursor:150, product:122, ceOpt:26,
+       ion:'[M+H]+', mode:'ポジティブ', parentMz:152, parentIon:'[M+H]+', conv:0,
+       feature:'特徴：親に近い保持時間で分かれにくい／ポジティブモード／だからQ1・Q3の鍵が効く',
        hex:0xa678e0, css:'#7c4dbd', cssDark:'#b18cff', labelColor:'#d9c2ff',
-       note:'抗不安薬。脂溶性が高くカラムに長く留まるので遅く出てくる。前駆イオン m/z 285 → プロダクト 193 が定量の鍵（代表値）。'}
+       note:'NAPQI型の酸化代謝物（代表値）。抱合体と違って極性が親薬物に近く、保持時間も親（2.1分）のすぐ前で、LCでは分かれにくい。ポジティブモードで前駆イオン [M+H]+ m/z 150 → プロダクト 122 が定量の鍵。抱合体ではないので、イオン源で親に戻る変換は起きにくい。実際は反応性が高く、抱合体で追うことが多い。'}
 };
-var ORDER=['apap','meto','diaz'];
+var ORDER=['gluc','sulf','act'];
 
 /* matrix companions: 血漿マトリックスの住人たち */
 var MATRIX={
@@ -298,51 +306,35 @@ var MATRIX={
 };
 var MATRIX_ORDER=['protein','salt','lipid','endo'];
 
-/* 同じ試料にいる併用薬と代謝物（保持時間・m/z は代表値）。主人公を替えると顔ぶれも替わる */
-var DRUG_MIX={
-  apap:[
-    {role:'代謝物',name:'アセトアミノフェングルクロン酸抱合体',short:'抱合体（代謝物）',mz:328,ret:1.8,hex:0xe05299,css:'#c93a7d'},
-    {role:'併用薬',name:'カフェイン',short:'カフェイン（併用薬）',mz:195,ret:2.4,hex:0x3d7bd6,css:'#2f63b8'},
-    {role:'併用薬',name:'クロルフェニラミン',short:'クロルフェニラミン（併用薬）',mz:275,ret:2.7,hex:0x35a06f,css:'#27855a'}
-  ],
-  meto:[
-    {role:'代謝物',name:'O-脱メチルメトプロロール',short:'脱メチル体（代謝物）',mz:254,ret:3.0,hex:0xe05299,css:'#c93a7d'},
-    {role:'併用薬',name:'アムロジピン',short:'アムロジピン（併用薬）',mz:409,ret:3.7,hex:0xe07b39,css:'#c25e1f'},
-    {role:'併用薬',name:'ワルファリン',short:'ワルファリン（併用薬）',mz:309,ret:3.9,hex:0x7c5cd6,css:'#6243b8'}
-  ],
-  diaz:[
-    {role:'代謝物',name:'ノルジアゼパム',short:'ノルジアゼパム（代謝物）',mz:271,ret:5.4,hex:0xe05299,css:'#c93a7d'},
-    {role:'併用薬',name:'ロラゼパム',short:'ロラゼパム（併用薬）',mz:322,ret:5.5,hex:0x2fbfa0,css:'#159a7c'},
-    {role:'併用薬',name:'エチゾラム',short:'エチゾラム（併用薬）',mz:343,ret:6.1,hex:0xe07b39,css:'#c25e1f'}
-  ]
-};
-function drugMix(){return DRUG_MIX[state.species];}
+/* 同じ試料にいるのは親薬物1種類だけ（保持時間・m/z は代表値） */
+var PARENT={role:'親薬物',name:'アセトアミノフェン',short:'アセトアミノフェン（親薬物）',mz:152,ret:2.1,hex:0xd98a3d,css:'#b06a2c'};
+function drugMix(){return [PARENT];}
 
 var SCENES=[
  {id:'lc',  dur:9, nav:'LCカラム', title:'LCカラム',
-  cap:'試料は薬物混合物。併用薬も代謝物も近い時刻に出てくるので、完全には分かれ切らない。自分の出てくる時刻が保持時間。',
-  why:'逆相カラムでは、脂溶性の高いものほど固定相に留まって遅く出る。タンパクは大きくて入口付近で止まり、塩は留まらずに素通りする。ただし併用薬と代謝物は主人公と近い保持時間に出てくるので、LCだけでは完全には分かれ切らない。分かれ切らなかった相手を振り落とすのが、後の Q1 と Q3 の仕事になる。'},
+  cap:'代謝物と親薬物は極性の違いで、出てくる時刻がずれる。抱合体は早く、活性代謝物は親のすぐ前。オレンジの親薬物は後ろから追ってくる。',
+  why:'逆相カラムでは、脂溶性の高いものほど固定相に留まって遅く出る。代謝物はグルクロン酸や硫酸が付いて水に溶けやすくなっているので留まりにくく、親薬物より早い時刻に出てくる。酸化代謝物のように親に近い極性のものは保持時間も近く、LCでは分かれにくい。タンパクは大きくて入口付近で止まり、塩は留まらずに素通りする。この「親と時刻がどれだけずれているか」が、後で効いてくる。'},
  {id:'esi', dur:8, nav:'ESI', title:'ESI（エレクトロスプレー）',
-  cap:'高電圧の針先から帯電した液滴が噴き出す。併用薬も代謝物も全員イオン化する。ここではまだ選別されない。',
-  why:'ESIは分子を壊さずにイオン化する。帯電液滴が蒸発で縮むと表面の電荷密度が上がり、液滴が分裂を繰り返す（クーロン分裂）。最後に残った電荷が分子に移り、[M+H]+ になる。併用薬も代謝物も同じようにイオン化するので、ESIの出口では全員がイオンとして並んでいる。選別はこの先の四重極がやる。共溶出成分が多いと液滴の中で電荷を奪い合い、信号が落ちる（イオンサプレッション）。'},
+  cap:'高電圧の針先から帯電した液滴が噴き出す。代謝物も親薬物もイオン化する。抱合体では一部がここで抱合が外れて、親薬物イオンに戻ってしまう。',
+  why:'ESIは分子を壊さずにイオン化する。帯電液滴が蒸発で縮むと表面の電荷密度が上がり、液滴が分裂を繰り返す（クーロン分裂）。最後に残った電荷が分子に移ってイオンになる。酸性基をもつ抱合体はプロトンを失った [M−H]−（ネガティブモード）、活性代謝物はプロトンをもらった [M+H]+（ポジティブモード）が向き、親薬物も同じ極性でイオン化する。ただし抱合体の一部はイオン源の中で抱合が外れ、親薬物イオンに戻る（in-source conversion）。あなたが乗っている1個は無事だが、変換してしまった分は代謝物の信号から脱落し、親薬物を測る側では紛れ込みになる。共溶出成分が多いと液滴の中で電荷を奪い合い、信号が落ちる（イオンサプレッション）。'},
  {id:'q1',  dur:8, nav:'Q1', title:'Q1（前駆イオン選択）',
-  cap:'全 m/z が流れ込み、主人公の前駆イオンだけが四重極を抜ける。併用薬と代謝物は m/z が違うので、ロッドに当たってここで消える。',
-  why:'Q1は待合室ではない。RF/DC電圧で決まる「通れる m/z」の窓に合ったイオンだけが安定に飛び抜け、他は振動が発散してロッドに当たる。LCで分かれ切らなかった併用薬と代謝物も、m/z が違えばここで振り落とされる。ただし同じ m/z の別人とはまだ区別できない。'},
+  cap:'全 m/z が流れ込み、代謝物の前駆イオンだけが四重極を抜ける。親薬物は m/z が違うので、ロッドに当たってここで消える。',
+  why:'Q1は待合室ではない。RF/DC電圧で決まる「通れる m/z」の窓に合ったイオンだけが安定に飛び抜け、他は振動が発散してロッドに当たる。親薬物も、イオン源で親に戻ってしまった分も、m/z が違うのでここで振り落とされる。ただし同じ m/z の別人とはまだ区別できない。'},
  {id:'cid', dur:8, nav:'衝突セル', title:'コリジョンセル',
-  cap:'Q1を抜けた主人公の前駆イオンが、ガス分子と衝突して結合の弱いところから壊れる。電荷をもった破片がプロダクトイオン。',
-  why:'衝突誘起解離（CID）。エネルギーが弱いと壊れずに素通りし、適正だと目的のプロダクトイオンが最大になり、強すぎるとその破片まで粉々になって目的イオンが減る。だから薬ごとにコリジョンエネルギーを最適化する。'},
+  cap:'Q1を抜けた代謝物の前駆イオンが、ガス分子と衝突して結合の弱いところから壊れる。電荷をもった破片がプロダクトイオンになる。',
+  why:'衝突誘起解離（CID）。エネルギーが弱いと壊れずに素通りし、適正だと目的のプロダクトイオンが最大になり、強すぎるとその破片まで粉々になって目的イオンが減る。硫酸抱合体のように結合が弱い代謝物ほど、少ないエネルギーで外れる。だから代謝物ごとにコリジョンエネルギーを最適化する。'},
  {id:'q3',  dur:8, nav:'Q3', title:'Q3（プロダクトイオン選択）',
-  cap:'もう一度四重極。今度は目的のプロダクトイオンの m/z だけを通す。壊れ残りも割れすぎた破片も、ここで止まる。二つ目の鍵。',
-  why:'Q1で前駆イオン、Q3でプロダクトイオン。両方の鍵が合ったイオンだけが検出器に届く（MRM）。壊れずに残った前駆イオンも、割れすぎた小さな破片も、ここで止まる。だから血漿のような汚い試料でも「この薬だけ」が数えられる。'},
+  cap:'もう一度四重極。今度はプロダクトイオンの m/z だけを通す。壊れ残りも割れすぎた破片も、ここで止まる。二つ目の鍵。',
+  why:'Q1で代謝物の前駆イオン、Q3でプロダクトイオン。両方の鍵が合ったイオンだけが検出器に届く（MRM）。抱合体ではプロダクトイオンが親薬物イオンと同じ m/z になるので、Q3だけでは親薬物と区別できない。先に Q1 で代謝物の m/z だけを選んでいたことと、保持時間が親とずれていることがセットで効く。保持が親に近い活性代謝物では、この二重の鍵が特に頼りになる。'},
  {id:'det', dur:7, nav:'検出器', title:'検出器とMRMピーク',
-  cap:'検出器に届くのは Q1 → Q3 を通り抜けたイオンだけ。保持時間の位置に、「この薬だけ」のピークが育つ。',
-  why:'MRMクロマトグラムのピークは、保持時間・前駆イオン・プロダクトイオンの三つがそろった証拠。ピーク面積が血中濃度に対応する。全イオンを見たTICには併用薬・代謝物・マトリックスの山が並ぶが、検出器が数えているのは Q1 → Q3 を通り抜けたイオンだけなので、MRMでは主人公の1本だけが残る。'}
+  cap:'検出器に届くのは Q1 → Q3 を通り抜けたイオンだけ。保持時間の位置に、「この代謝物だけ」のピークが育つ。',
+  why:'MRMクロマトグラムのピークは、保持時間・前駆イオン・プロダクトイオンの三つがそろった証拠。ピーク面積が代謝物の血中濃度に対応する。全イオンを見たTICには親薬物やマトリックスの山が並ぶが、検出器が数えているのは Q1 → Q3 を通り抜けたイオンだけなので、MRMでは代謝物の1本だけが残る。'}
 ];
 var TOTAL=SCENES.reduce(function(a,s){return a+s.dur;},0);
 var STARTS=[]; (function(){var t=0;SCENES.forEach(function(s){STARTS.push(t);t+=s.dur;});})();
 
 var state={
-  t:2.2, playing:false, speed:1, species:'apap', ce:25, matrix:false, pov:false,
+  t:2.2, playing:false, speed:1, species:'gluc', ce:25, matrix:false, pov:false,
   scene:-1, whyOpen:false
 };
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -841,6 +833,7 @@ function buildDrugCompanions(){
     o.halo.material.color.set(d.hex);
     o.lab.userData.redraw(d.short+' m/z '+d.mz,'#eaf4fb');
   });
+  drugObjs.slice(drugMix().length).forEach(function(o){o.grp.visible=false;o.lab.material.opacity=0;});
 }
 var DRUG_LANES=[[1.2,0.9],[-1.25,1.0],[-0.15,1.45]];
 function drugOffsetSec(d){return (d.ret-sp().ret)*2.6;}
@@ -876,6 +869,64 @@ function updateDrugCompanions(t,time){
     o.lab.position.set(pos.x,pos.y+1.8+idx*0.3,pos.z);
     o.lab.material.opacity=state.pov?0:0.95*opacity;
   });
+}
+
+/* ---------- in-source conversion: some metabolite copies become parent ions in ESI ---------- */
+var convertedGroup=new THREE.Group(); scene.add(convertedGroup);
+var convertedTailMats=[];
+var convertedGhosts=[];
+for(var gi=0;gi<3;gi++){
+  var gGrp=new THREE.Group(); convertedGroup.add(gGrp);
+  var coreMat=mat(PARENT.hex,0.4,0.1,{transparent:true,opacity:0,emissive:PARENT.hex,emissiveIntensity:0.6});
+  var tailMat=mat(0xe05299,0.4,0.1,{transparent:true,opacity:0,emissive:0xe05299,emissiveIntensity:0.6});
+  convertedTailMats.push(tailMat);
+  [[0,0,0,0.34],[0.42,0.28,0.1,0.26],[-0.4,0.3,-0.08,0.24]].forEach(function(a){
+    var sm=new THREE.Mesh(new THREE.SphereGeometry(a[3],16,12),coreMat);
+    sm.position.set(a[0],a[1],a[2]); sm.renderOrder=4; gGrp.add(sm);
+  });
+  var tailGrp=new THREE.Group(); gGrp.add(tailGrp);
+  [[0.75,0.75,0.2,0.3],[1.15,0.4,0.4,0.24]].forEach(function(a){
+    var sm2=new THREE.Mesh(new THREE.SphereGeometry(a[3],16,12),tailMat);
+    sm2.position.set(a[0],a[1],a[2]); sm2.renderOrder=4; tailGrp.add(sm2);
+  });
+  convertedGhosts.push({grp:gGrp,tail:tailGrp,coreMat:coreMat,tailMat:tailMat});
+}
+var convertedLab=labelSprite('一部は親薬物イオン m/z 152 に戻る','#ffd2a8',0.72);
+convertedLab.material.opacity=0; convertedLab.renderOrder=9; scene.add(convertedLab);
+function updateConverted(t,time){
+  var sc=sceneAt(t), show=false, p=0, phase=0;
+  if(sp().conv===0){convertedGroup.visible=false;convertedLab.material.opacity=0;return;}
+  if(sc.i===1&&sc.u>0.38){show=true;p=(sc.u-0.38)/0.62;phase=1;}
+  else if(sc.i===2&&sc.u<0.55){show=true;p=sc.u/0.55;phase=2;}
+  convertedGroup.visible=show;
+  convertedLab.material.opacity=(show&&phase===1&&!state.pov)?0.95*smooth(0.25,0.5,p):0;
+  if(!show)return;
+  var lanes=[[-1.5,1.1],[1.6,0.9],[0.2,-1.5]];
+  convertedGhosts.forEach(function(g,i){
+    g.grp.visible=i<sp().conv;
+    var x,y,z,op;
+    if(phase===1){
+      var pp=clamp(p*1.15-i*0.12,0,1);
+      x=lerp(X.needle+3.2,X.cone+1.4,smooth(0,1,pp));
+      y=0.9+lanes[i][0]*0.55; z=lanes[i][1];
+      op=smooth(0,0.15,pp);
+      var sep=smooth(0.3,0.75,pp);
+      g.tail.position.set(-sep*0.9,sep*1.1,sep*0.5);
+      g.tailMat.opacity=op*(1-sep*0.85);
+      g.coreMat.opacity=op;
+    }else{
+      var pp2=clamp(p*1.1-i*0.1,0,1);
+      x=lerp(X.cone+1.4,X.q1a+3.4,smooth(0,1,pp2));
+      var ang=i*2.2+pp2*9, r=lerp(0.5,1.55,smooth(0.3,0.9,pp2));
+      y=Math.cos(ang)*r; z=Math.sin(ang)*r;
+      op=1-smooth(0.6,0.95,pp2);
+      g.tailMat.opacity=0;
+      g.coreMat.opacity=op;
+    }
+    g.grp.position.set(x,y,z);
+    g.grp.rotation.y=reduced?0.4+i:time*0.6+i*1.3;
+  });
+  convertedLab.position.set(X.cone-1.8,3.8,1.5);
 }
 
 /* ---------- ion streams in Q1 / Q3 (continuous inflow, no waiting) ---------- */
@@ -967,8 +1018,8 @@ function q3Pass(){
 }
 function formText(t){
   var sc=sceneAt(t), s=sp();
-  if(sc.i===0)return 'いまの姿：<b>'+s.name+'分子</b>（血漿の中）';
-  if(sc.i===1)return sc.u<0.55?'いまの姿：<b>帯電液滴の中</b>':'いまの姿：<b>[M+H]+ m/z '+s.precursor+'</b>';
+  if(sc.i===0)return 'いまの姿：<b>'+s.name+'分子</b>（血漿の中、親薬物と一緒）';
+  if(sc.i===1)return sc.u<0.55?'いまの姿：<b>帯電液滴の中</b>':'いまの姿：<b>'+s.ion+' m/z '+s.precursor+'</b>';
   if(sc.i===2)return 'いまの姿：<b>前駆イオン m/z '+s.precursor+'</b>';
   if(sc.i===3){
     if(state.ce<s.ceOpt-9)return 'いまの姿：<b>壊れずに通過中</b>';
@@ -1179,7 +1230,7 @@ function drawChrom(tc){
   g.stroke(); g.globalAlpha=1;
   g.fillStyle=p.muted; g.textAlign='left'; g.font='11px sans-serif';
   g.fillText('TIC（全イオン）',X(6.15),Y(1.06));
-  /* co-meds + metabolite: visible in TIC (dashed), absent from MRM */
+  /* parent drug: visible in TIC (dashed), absent from the metabolite MRM */
   drugMix().forEach(function(d){
     g.strokeStyle=d.css; g.lineWidth=1.6; g.setLineDash([4,3]); g.globalAlpha=0.75;
     g.beginPath();
@@ -1215,7 +1266,7 @@ function drawChrom(tc){
   g.fillStyle=col; g.textAlign='center'; g.font='700 11.5px sans-serif';
   g.fillText('保持時間 '+s.ret.toFixed(1)+' 分',X(s.ret),T+2);
   $('clock').textContent=tc.toFixed(1)+' 分';
-  $('chromFoot').textContent='灰色は全イオン（TIC）。破線は併用薬・代謝物の山で、TICには出るが MRM には出ない。実線の山が MRM '+s.precursor+' → '+s.product+' で見た「'+s.name+'だけ」のピーク。保持時間・m/z は代表値。';
+  $('chromFoot').textContent='灰色は全イオン（TIC）。破線は親薬物の山で、TICには出るが代謝物のMRMには出ない。実線の山が MRM '+s.precursor+' → '+s.product+' で見た「'+s.name+'だけ」のピーク。'+(s.conv>0?'イオン源で親に戻った分はこの時刻に親のチャンネルへ紛れ込むが、親本来の時刻とずれているので見分けられる。':'親と保持時間が近いのでLCだけでは分かれ切らず、Q1・Q3の二重の鍵で見分けている。')+'保持時間・m/z は代表値。';
 }
 
 /* ---------- UI ---------- */
@@ -1241,7 +1292,7 @@ var speciesBtnMap={};
     b.type='button';
     b.style.setProperty('--sp',s.css);
     b.innerHTML='<span class="nm"><span class="dot"></span>'+s.name+'</span>'+
-      '<span class="fm">'+s.formula+' ・ MRM '+s.precursor+'→'+s.product+'</span>';
+      '<span class="fm">'+s.formula+' ・ '+s.ion+' MRM '+s.precursor+'→'+s.product+'</span>';
     b.addEventListener('click',function(){setSpecies(k);});
     wrap.appendChild(b); speciesBtnMap[k]=b;
   });
@@ -1250,12 +1301,18 @@ function setSpecies(k){
   state.species=k;
   buildHero();
   buildDrugCompanions();
+  convertedTailMats.forEach(function(m){m.color.set(SPECIES[k].hex);m.emissive.set(SPECIES[k].hex);});
   streamColors=drugMix().map(function(d){return new THREE.Color(d.hex);})
     .concat([new THREE.Color(0x7fd4ee),new THREE.Color(0xd8e4f0),new THREE.Color(0xe0655f)]);
   ORDER.forEach(function(key){speciesBtnMap[key].classList.toggle('on',key===k);});
-  $('speciesNote').innerHTML=SPECIES[k].note+'<br>同じ試料には '+
-    drugMix().map(function(d){return '<span class="dot" style="background:'+d.css+'"></span>'+d.name+'（'+d.role+'）';}).join('、')+
-    ' も入っている。保持時間・m/z は代表値。';
+  $('speciesFeature').textContent=SPECIES[k].feature;
+  $('speciesNote').innerHTML=SPECIES[k].note+'<br>同じ試料には親薬物 <span class="dot" style="background:'+PARENT.css+'"></span>アセトアミノフェン（'+SPECIES[k].parentIon+' m/z '+SPECIES[k].parentMz+'、保持2.1分）も入っていて、代謝物の後から出てくる。保持時間・m/z は代表値。';
+  chargeLab.userData.redraw(SPECIES[k].ion,'#aee6ff');
+  convertedLab.userData.redraw('一部は親薬物イオン m/z '+SPECIES[k].parentMz+' に戻る','#ffd2a8');
+  if(drugObjs[0])drugObjs[0].lab.userData.redraw(PARENT.short+' m/z '+SPECIES[k].parentMz,'#eaf4fb');
+  state.ce=SPECIES[k].ceOpt;
+  $('ceSlider').value=String(state.ce);
+  $('ceVal').textContent=state.ce+' eV';
   $('mrmName').textContent=SPECIES[k].precursor+' → '+SPECIES[k].product;
   q1GateLab.userData.redraw('通すのは m/z '+SPECIES[k].precursor+' だけ','#ffd2a8');
   q3GateLab.userData.redraw('通すのは m/z '+SPECIES[k].product+' だけ','#ffd2a8');
@@ -1328,8 +1385,6 @@ var mapMarkers={},mapTrails={};
   }
   MATRIX_ORDER.forEach(function(k){addMarker(k,MATRIX[k].css,false,'50%',true);});
   addMarker('drug0','#c93a7d',false,'22%');
-  addMarker('drug1','#888888',false,'78%');
-  addMarker('drug2','#888888',false,'22%');
   addMarker('hero',SPECIES[state.species].css,true,'50%');
 })();
 function buildMapLegend(){
@@ -1393,7 +1448,7 @@ function syncUI(force){
     state.scene=sc.i;
     $('sceneNo').textContent='SCENE '+(sc.i+1)+' / 6';
     $('sceneTitle').textContent=SCENES[sc.i].title;
-    $('sceneCap').textContent=SCENES[sc.i].cap;
+    $('sceneCap').textContent=SCENES[sc.i].cap+(sc.i===1?'（この代謝物は'+sp().mode+'モード：'+sp().ion+' m/z '+sp().precursor+'）':'');
     $('whyText').textContent=SCENES[sc.i].why;
     stationBtns.forEach(function(b,i){
       b.classList.toggle('on',i===sc.i);
@@ -1445,6 +1500,7 @@ function frame(now){
   var hp=updateHero(state.t,elapsed);
   updateCompanions(state.t,elapsed,hp.pos);
   updateDrugCompanions(state.t,elapsed);
+  updateConverted(state.t,elapsed);
   updateSpray(elapsed,sc.i===1);
   updateGas(elapsed,sc.i===3);
   updateStream(streamQ1,elapsed,sc.i===2,sp().hex);
@@ -1475,7 +1531,7 @@ function frame(now){
   drawCE();
   drawChrom(chromTime(state.t));
 }
-setSpecies('apap');
+setSpecies('gluc');
 syncUI(true);
 requestAnimationFrame(frame);
 })();
