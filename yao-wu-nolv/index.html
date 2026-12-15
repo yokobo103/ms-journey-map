@@ -114,6 +114,7 @@
   .species button.on{outline:2px solid var(--sp,var(--amber));outline-offset:-2px;background:var(--panel)}
   .species .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--sp,#888)}
   .species-note{margin:9px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .species-note .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 2px}
   .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
   .row + .row{border-top:1px solid var(--line)}
   .row .lab{font-size:14px}
@@ -160,7 +161,7 @@
 <div class="wrap">
   <header class="top">
     <h1>薬物の旅</h1>
-    <p>血中の薬物分子1個に乗って、LC → ESI → Q1 → 衝突 → Q3 を通り抜ける（LC-ESI-MS/MS）</p>
+    <p>薬物混合物（併用薬・代謝物入り）の血漿の中で、薬物分子1個に乗って LC → ESI → Q1 → 衝突 → Q3 を通り抜ける（LC-ESI-MS/MS）</p>
   </header>
 
   <div class="layout">
@@ -246,6 +247,7 @@
             <p><b>この分析法が効く場面</b>　血の中の薬は、タンパクや塩や脂質の海にほんの少しだけ溶けている。LC-ESI-MS/MS はその海から「この薬だけ」を二重の鍵（前駆イオン→プロダクトイオン）で数えられるので、血中濃度のモニタリング、ドーピング検査、食品中の残留農薬、法医学の薬物検査で主役になる。</p>
             <p><b>アセトアミノフェンって何？</b>　解熱鎮痛薬の代表格。分子量151の小さな分子で、血中では代謝物と一緒にいる。過量服薬では血中濃度が治療方針を決めるので、速く正確に測ることがそのまま医療になる。</p>
             <p><b>「二重の鍵」の話</b>　Q1 の鍵だけでは、同じ m/z の別人と区別できない。壊して出てくる破片（プロダクトイオン）まで一致して、はじめて「本人」と言える。MRM はその照合を毎秒何十回も繰り返している。</p>
+            <p><b>代謝物が「元の薬」に戻って紛れ込む</b>　グルクロン酸抱合体のような代謝物は、イオン源の中で抱合が外れて元の薬のイオン（同じ m/z）に戻ることがある（in-source conversion）。そうなると Q1 も Q3 も鍵が合ってしまうので、紛れ込みを防ぐ最後の砦は「LCで代謝物と時間をずらしておくこと」。保持時間が近い相手ほど、この分離が効いてくる。</p>
             <p><b>イオンサプレッションの怖さ</b>　一緒に溶け出た成分が ESI の液滴で電荷を奪い合うと、薬の量が同じでも信号だけが落ちる。「ピークが小さい＝量が少ない」とは限らない、がこの世界の合言葉。</p>
           </div>
         </details>
@@ -296,25 +298,45 @@ var MATRIX={
 };
 var MATRIX_ORDER=['protein','salt','lipid','endo'];
 
+/* 同じ試料にいる併用薬と代謝物（保持時間・m/z は代表値）。主人公を替えると顔ぶれも替わる */
+var DRUG_MIX={
+  apap:[
+    {role:'代謝物',name:'アセトアミノフェングルクロン酸抱合体',short:'抱合体（代謝物）',mz:328,ret:1.8,hex:0xe05299,css:'#c93a7d'},
+    {role:'併用薬',name:'カフェイン',short:'カフェイン（併用薬）',mz:195,ret:2.4,hex:0x3d7bd6,css:'#2f63b8'},
+    {role:'併用薬',name:'クロルフェニラミン',short:'クロルフェニラミン（併用薬）',mz:275,ret:2.7,hex:0x35a06f,css:'#27855a'}
+  ],
+  meto:[
+    {role:'代謝物',name:'O-脱メチルメトプロロール',short:'脱メチル体（代謝物）',mz:254,ret:3.0,hex:0xe05299,css:'#c93a7d'},
+    {role:'併用薬',name:'アムロジピン',short:'アムロジピン（併用薬）',mz:409,ret:3.7,hex:0xe07b39,css:'#c25e1f'},
+    {role:'併用薬',name:'ワルファリン',short:'ワルファリン（併用薬）',mz:309,ret:3.9,hex:0x7c5cd6,css:'#6243b8'}
+  ],
+  diaz:[
+    {role:'代謝物',name:'ノルジアゼパム',short:'ノルジアゼパム（代謝物）',mz:271,ret:5.4,hex:0xe05299,css:'#c93a7d'},
+    {role:'併用薬',name:'ロラゼパム',short:'ロラゼパム（併用薬）',mz:322,ret:5.5,hex:0x2fbfa0,css:'#159a7c'},
+    {role:'併用薬',name:'エチゾラム',short:'エチゾラム（併用薬）',mz:343,ret:6.1,hex:0xe07b39,css:'#c25e1f'}
+  ]
+};
+function drugMix(){return DRUG_MIX[state.species];}
+
 var SCENES=[
  {id:'lc',  dur:9, nav:'LCカラム', title:'LCカラム',
-  cap:'血漿マトリックスの群れの中で、カラムへの留まり方の違いで分かれていく。自分の出てくる時刻が保持時間。',
-  why:'逆相カラムでは、脂溶性の高いものほど固定相に留まって遅く出る。タンパクは大きくて入口付近で止まり、塩は留まらずに素通りする。薬はその間の自分の時刻に出てくる。ここで群れから離れておくことが、後のイオン化を邪魔されないための下ごしらえになる。'},
+  cap:'試料は薬物混合物。併用薬も代謝物も近い時刻に出てくるので、完全には分かれ切らない。自分の出てくる時刻が保持時間。',
+  why:'逆相カラムでは、脂溶性の高いものほど固定相に留まって遅く出る。タンパクは大きくて入口付近で止まり、塩は留まらずに素通りする。ただし併用薬と代謝物は主人公と近い保持時間に出てくるので、LCだけでは完全には分かれ切らない。分かれ切らなかった相手を振り落とすのが、後の Q1 と Q3 の仕事になる。'},
  {id:'esi', dur:8, nav:'ESI', title:'ESI（エレクトロスプレー）',
-  cap:'高電圧の針先から帯電した液滴が噴き出す。液滴が蒸発して縮み、割れて、最後に電荷が分子に残る。壊れない、分子のまま。',
-  why:'ESIは分子を壊さずにイオン化する。帯電液滴が蒸発で縮むと表面の電荷密度が上がり、液滴が分裂を繰り返す（クーロン分裂）。最後に残った電荷が分子に移り、[M+H]+ になる。EIのように割れないので、分子量そのものが見える。共溶出成分が多いと液滴の中で電荷を奪い合い、信号が落ちる（イオンサプレッション）。'},
+  cap:'高電圧の針先から帯電した液滴が噴き出す。併用薬も代謝物も全員イオン化する。ここではまだ選別されない。',
+  why:'ESIは分子を壊さずにイオン化する。帯電液滴が蒸発で縮むと表面の電荷密度が上がり、液滴が分裂を繰り返す（クーロン分裂）。最後に残った電荷が分子に移り、[M+H]+ になる。併用薬も代謝物も同じようにイオン化するので、ESIの出口では全員がイオンとして並んでいる。選別はこの先の四重極がやる。共溶出成分が多いと液滴の中で電荷を奪い合い、信号が落ちる（イオンサプレッション）。'},
  {id:'q1',  dur:8, nav:'Q1', title:'Q1（前駆イオン選択）',
-  cap:'イオンは順番待ちしない。全 m/z が流れ込み、前駆イオンの m/z だけが四重極を抜ける。他はロッドに当たって消える。',
-  why:'Q1は待合室ではない。RF/DC電圧で決まる「通れる m/z」の窓に合ったイオンだけが安定に飛び抜け、他は振動が発散してロッドに当たる。ここで選ばれるのが前駆イオン。ただし同じ m/z の別人とはまだ区別できない。'},
+  cap:'全 m/z が流れ込み、主人公の前駆イオンだけが四重極を抜ける。併用薬と代謝物は m/z が違うので、ロッドに当たってここで消える。',
+  why:'Q1は待合室ではない。RF/DC電圧で決まる「通れる m/z」の窓に合ったイオンだけが安定に飛び抜け、他は振動が発散してロッドに当たる。LCで分かれ切らなかった併用薬と代謝物も、m/z が違えばここで振り落とされる。ただし同じ m/z の別人とはまだ区別できない。'},
  {id:'cid', dur:8, nav:'衝突セル', title:'コリジョンセル',
-  cap:'ガス分子と衝突して、結合の弱いところから壊れる。電荷をもった破片がプロダクトイオン。ぶつけ方で割れ方が変わる。',
+  cap:'Q1を抜けた主人公の前駆イオンが、ガス分子と衝突して結合の弱いところから壊れる。電荷をもった破片がプロダクトイオン。',
   why:'衝突誘起解離（CID）。エネルギーが弱いと壊れずに素通りし、適正だと目的のプロダクトイオンが最大になり、強すぎるとその破片まで粉々になって目的イオンが減る。だから薬ごとにコリジョンエネルギーを最適化する。'},
  {id:'q3',  dur:8, nav:'Q3', title:'Q3（プロダクトイオン選択）',
-  cap:'もう一度四重極。今度は特定のプロダクトイオンの m/z だけを通す。二つ目の鍵。',
+  cap:'もう一度四重極。今度は目的のプロダクトイオンの m/z だけを通す。壊れ残りも割れすぎた破片も、ここで止まる。二つ目の鍵。',
   why:'Q1で前駆イオン、Q3でプロダクトイオン。両方の鍵が合ったイオンだけが検出器に届く（MRM）。壊れずに残った前駆イオンも、割れすぎた小さな破片も、ここで止まる。だから血漿のような汚い試料でも「この薬だけ」が数えられる。'},
  {id:'det', dur:7, nav:'検出器', title:'検出器とMRMピーク',
-  cap:'到着が信号になる。保持時間の位置に、「この薬だけ」のピークが育つ。',
-  why:'MRMクロマトグラムのピークは、保持時間・前駆イオン・プロダクトイオンの三つがそろった証拠。ピーク面積が血中濃度に対応する。全イオンを見たTICはマトリックスの山だらけでも、MRMでは1本のきれいな山になる。'}
+  cap:'検出器に届くのは Q1 → Q3 を通り抜けたイオンだけ。保持時間の位置に、「この薬だけ」のピークが育つ。',
+  why:'MRMクロマトグラムのピークは、保持時間・前駆イオン・プロダクトイオンの三つがそろった証拠。ピーク面積が血中濃度に対応する。全イオンを見たTICには併用薬・代謝物・マトリックスの山が並ぶが、検出器が数えているのは Q1 → Q3 を通り抜けたイオンだけなので、MRMでは主人公の1本だけが残る。'}
 ];
 var TOTAL=SCENES.reduce(function(a,s){return a+s.dur;},0);
 var STARTS=[]; (function(){var t=0;SCENES.forEach(function(s){STARTS.push(t);t+=s.dur;});})();
@@ -408,7 +430,9 @@ function labelSprite(text,color,scale){
   var g=c.getContext('2d');
   function draw(txt,col){
     g.clearRect(0,0,768,128);
-    g.font='700 52px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+    var fs=52;
+    g.font='700 '+fs+'px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+    while(g.measureText(txt).width>720&&fs>20){fs-=4;g.font='700 '+fs+'px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';}
     g.textAlign='center'; g.textBaseline='middle';
     g.shadowColor='rgba(0,0,0,.85)'; g.shadowBlur=14;
     g.fillStyle=col||color||'#eaf4fb'; g.fillText(txt,384,66);
@@ -767,9 +791,90 @@ function updateCompanions(t,time,heroPosVec){
       b.material.opacity=0.92*fade;
       b.visible=fade>0.03;
     });
-    comp.lab.position.set(cx,2.9+MATRIX_ORDER.indexOf(k)*0.85,1.8);
+    comp.lab.position.set(cx,3.7+MATRIX_ORDER.indexOf(k)*0.8,1.8);
     var showLab=(sc.i===0)||(k==='lipid'&&state.matrix&&sc.i===1);
-    comp.lab.material.opacity=showLab?0.95*fade:0;
+    comp.lab.material.opacity=showLab?0.8*fade:0;
+  });
+}
+
+/* ---------- drug companions: co-meds + metabolite ---------- */
+var drugObjs=[];
+(function makeDrugObjs(){
+  for(var i=0;i<3;i++){
+    var grp=new THREE.Group(); scene.add(grp);
+    var mol=new THREE.Group(); grp.add(mol);
+    var halo2=new THREE.Mesh(new THREE.SphereGeometry(1.15,24,18),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo2.renderOrder=8; grp.add(halo2);
+    var lab=labelSprite('','#eaf4fb',0.62); lab.renderOrder=9; scene.add(lab);
+    drugObjs.push({grp:grp,mol:mol,halo:halo2,lab:lab,mats:[]});
+  }
+})();
+function buildDrugCompanions(){
+  drugMix().forEach(function(d,idx){
+    var o=drugObjs[idx];
+    while(o.mol.children.length)o.mol.remove(o.mol.children[0]);
+    o.mats=[];
+    var base=new THREE.Color(d.hex);
+    function atom(x,y,z,r,lighten){
+      var c=base.clone(); if(lighten)c.lerp(new THREE.Color(0xffffff),lighten);
+      var m=mat(c.getHex(),0.35,0.1,{emissive:c.getHex(),emissiveIntensity:0.55,transparent:true});
+      o.mats.push(m);
+      var s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);
+      s.position.set(x,y,z); s.renderOrder=4; o.mol.add(s);
+    }
+    function bond(x1,y1,z1,x2,y2,z2){
+      var a=new THREE.Vector3(x1,y1,z1), b=new THREE.Vector3(x2,y2,z2);
+      var m=mat(0xd8e4f0,0.5,0.1,{transparent:true});
+      o.mats.push(m);
+      var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,a.distanceTo(b),10),m);
+      cyl.position.copy(a).add(b).multiplyScalar(0.5);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.sub(a).normalize());
+      o.mol.add(cyl);
+    }
+    var pts=[];
+    for(var i=0;i<6;i++){var ang=i/6*Math.PI*2+idx*0.5;pts.push([Math.cos(ang)*0.5,Math.sin(ang)*0.5,0]);}
+    pts.forEach(function(p){atom(p[0],p[1],p[2],0.24,0);});
+    for(var j=0;j<6;j++){var p1=pts[j],p2=pts[(j+1)%6];bond(p1[0],p1[1],p1[2],p2[0],p2[1],p2[2]);}
+    atom(0.85,0.45,0.15,0.22,0.35); bond(0.25,0.43,0,0.85,0.45,0.15);
+    atom(1.35,0.05,0.35,0.24,0.15); bond(0.85,0.45,0.15,1.35,0.05,0.35);
+    o.halo.material.color.set(d.hex);
+    o.lab.userData.redraw(d.short+' m/z '+d.mz,'#eaf4fb');
+  });
+}
+var DRUG_LANES=[[1.2,0.9],[-1.25,1.0],[-0.15,1.45]];
+function drugOffsetSec(d){return (d.ret-sp().ret)*2.6;}
+function updateDrugCompanions(t,time){
+  drugMix().forEach(function(d,idx){
+    var o=drugObjs[idx];
+    var ts=Math.max(0,t-drugOffsetSec(d));
+    var scS=sceneAt(ts);
+    var hp=heroPos(ts,time);
+    var pos=hp.pos.clone();
+    var laneScale=scS.i===0?1:(scS.i===1?0.55:0.35);
+    pos.y+=DRUG_LANES[idx][0]*laneScale;
+    pos.z+=DRUG_LANES[idx][1]*laneScale;
+    var opacity=1, charged=0;
+    if(scS.i===1)charged=smooth(0.55,0.9,scS.u);
+    else if(scS.i>=2)charged=1;
+    if(scS.i===2){
+      /* rejected in Q1: spiral grows, hits a rod inside the quadrupole, vanishes */
+      pos.x=lerp(X.cone+1.6,X.q1b-0.8,smooth(0,0.8,scS.u));
+      var ang=idx*2.1+scS.u*11;
+      var r=lerp(0.45,1.55,smooth(0.25,0.78,scS.u));
+      pos.y=Math.cos(ang)*r; pos.z=Math.sin(ang)*r;
+      opacity=1-smooth(0.55,0.85,scS.u);
+    }else if(scS.i>2){
+      opacity=0;
+    }
+    o.grp.position.copy(pos);
+    o.grp.rotation.y=reduced?0.4+idx:time*0.5+idx*1.7;
+    o.grp.scale.setScalar(scS.i===0?1.05:0.9);
+    o.grp.visible=opacity>0.02;
+    o.mats.forEach(function(m){m.opacity=opacity;});
+    o.halo.material.opacity=0.18*charged*opacity;
+    o.lab.position.set(pos.x,pos.y+1.8+idx*0.3,pos.z);
+    o.lab.material.opacity=state.pov?0:0.95*opacity;
   });
 }
 
@@ -1074,6 +1179,16 @@ function drawChrom(tc){
   g.stroke(); g.globalAlpha=1;
   g.fillStyle=p.muted; g.textAlign='left'; g.font='11px sans-serif';
   g.fillText('TIC（全イオン）',X(6.15),Y(1.06));
+  /* co-meds + metabolite: visible in TIC (dashed), absent from MRM */
+  drugMix().forEach(function(d){
+    g.strokeStyle=d.css; g.lineWidth=1.6; g.setLineDash([4,3]); g.globalAlpha=0.75;
+    g.beginPath();
+    for(var xd=Math.max(0,d.ret-0.55);xd<=Math.min(TM,d.ret+0.55);xd+=0.03){
+      var pxd=X(xd),pyd=Y(gauss(xd,d.ret,0.52));
+      if(xd===Math.max(0,d.ret-0.55))g.moveTo(pxd,pyd); else g.lineTo(pxd,pyd);
+    }
+    g.stroke(); g.setLineDash([]); g.globalAlpha=1;
+  });
   /* MRM peak, drawn up to current clock */
   var s=sp(), height=signalFactor();
   var col=p.dark?s.cssDark:s.css;
@@ -1100,7 +1215,7 @@ function drawChrom(tc){
   g.fillStyle=col; g.textAlign='center'; g.font='700 11.5px sans-serif';
   g.fillText('保持時間 '+s.ret.toFixed(1)+' 分',X(s.ret),T+2);
   $('clock').textContent=tc.toFixed(1)+' 分';
-  $('chromFoot').textContent='灰色は全イオン（TIC）：マトリックスの山だらけ。色の山が MRM '+s.precursor+' → '+s.product+' で見た「'+s.name+'だけ」のピーク。保持時間・m/z は代表値。';
+  $('chromFoot').textContent='灰色は全イオン（TIC）。破線は併用薬・代謝物の山で、TICには出るが MRM には出ない。実線の山が MRM '+s.precursor+' → '+s.product+' で見た「'+s.name+'だけ」のピーク。保持時間・m/z は代表値。';
 }
 
 /* ---------- UI ---------- */
@@ -1134,8 +1249,13 @@ var speciesBtnMap={};
 function setSpecies(k){
   state.species=k;
   buildHero();
+  buildDrugCompanions();
+  streamColors=drugMix().map(function(d){return new THREE.Color(d.hex);})
+    .concat([new THREE.Color(0x7fd4ee),new THREE.Color(0xd8e4f0),new THREE.Color(0xe0655f)]);
   ORDER.forEach(function(key){speciesBtnMap[key].classList.toggle('on',key===k);});
-  $('speciesNote').textContent=SPECIES[k].note;
+  $('speciesNote').innerHTML=SPECIES[k].note+'<br>同じ試料には '+
+    drugMix().map(function(d){return '<span class="dot" style="background:'+d.css+'"></span>'+d.name+'（'+d.role+'）';}).join('、')+
+    ' も入っている。保持時間・m/z は代表値。';
   $('mrmName').textContent=SPECIES[k].precursor+' → '+SPECIES[k].product;
   q1GateLab.userData.redraw('通すのは m/z '+SPECIES[k].precursor+' だけ','#ffd2a8');
   q3GateLab.userData.redraw('通すのは m/z '+SPECIES[k].product+' だけ','#ffd2a8');
@@ -1196,17 +1316,21 @@ var mapMarkers={},mapTrails={};
     span.textContent=s.nav;
     zones.appendChild(span);
   });
-  function addMarker(key,color,isHero){
+  function addMarker(key,color,isHero,top,small){
     var trail=document.createElement('div');
-    trail.className='map-trail'; trail.style.background=color; trail.style.top='50%';
+    trail.className='map-trail'; trail.style.background=color; trail.style.top=top||'50%';
     track.appendChild(trail); mapTrails[key]=trail;
     var mk=document.createElement('div');
     mk.className='map-marker'+(isHero?' hero':'');
-    mk.style.background=color; mk.style.top='50%';
+    mk.style.background=color; mk.style.top=top||'50%';
+    if(small){mk.style.width='9px';mk.style.height='9px';}
     track.appendChild(mk); mapMarkers[key]=mk;
   }
-  MATRIX_ORDER.forEach(function(k){addMarker(k,MATRIX[k].css,false);});
-  addMarker('hero',SPECIES[state.species].css,true);
+  MATRIX_ORDER.forEach(function(k){addMarker(k,MATRIX[k].css,false,'50%',true);});
+  addMarker('drug0','#c93a7d',false,'22%');
+  addMarker('drug1','#888888',false,'78%');
+  addMarker('drug2','#888888',false,'22%');
+  addMarker('hero',SPECIES[state.species].css,true,'50%');
 })();
 function buildMapLegend(){
   var legend=$('mapLegend');
@@ -1215,6 +1339,14 @@ function buildMapLegend(){
   heroChip.className='chip hero';
   heroChip.innerHTML='<span class="dot" style="background:'+sp().css+'"></span>'+sp().name+'（あなた）';
   legend.appendChild(heroChip);
+  drugMix().forEach(function(d,idx){
+    var chip=document.createElement('span');
+    chip.className='chip';
+    chip.innerHTML='<span class="dot" style="background:'+d.css+'"></span>'+d.name+'（'+d.role+'）';
+    legend.appendChild(chip);
+    if(mapMarkers['drug'+idx])mapMarkers['drug'+idx].style.background=d.css;
+    if(mapTrails['drug'+idx])mapTrails['drug'+idx].style.background=d.css;
+  });
   MATRIX_ORDER.forEach(function(k){
     var chip=document.createElement('span');
     chip.className='chip';
@@ -1241,6 +1373,17 @@ function updateMap(t){
     var u=companionU(k,t)*0.92;
     mapMarkers[k].style.left=(u*100)+'%';
     mapTrails[k].style.width=(u*100)+'%';
+  });
+  /* drug companions travel with the hero, then stop (dimmed) where Q1 rejects them */
+  var q1CapU=(STARTS[2]+SCENES[2].dur*0.75)/TOTAL;
+  drugMix().forEach(function(d,idx){
+    var ts=Math.max(0,t-drugOffsetSec(d));
+    var u=Math.min(heroMapU(ts),q1CapU);
+    var gone=sceneAt(ts).i>2||(sceneAt(ts).i===2&&sceneAt(ts).u>0.85);
+    mapMarkers['drug'+idx].style.left=(u*100)+'%';
+    mapMarkers['drug'+idx].style.opacity=gone?'0.35':'1';
+    mapTrails['drug'+idx].style.width=(u*100)+'%';
+    mapTrails['drug'+idx].style.opacity=gone?'0.18':'0.45';
   });
 }
 
@@ -1301,6 +1444,7 @@ function frame(now){
   var sc=sceneAt(state.t);
   var hp=updateHero(state.t,elapsed);
   updateCompanions(state.t,elapsed,hp.pos);
+  updateDrugCompanions(state.t,elapsed);
   updateSpray(elapsed,sc.i===1);
   updateGas(elapsed,sc.i===3);
   updateStream(streamQ1,elapsed,sc.i===2,sp().hex);
