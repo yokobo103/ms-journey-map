@@ -12,14 +12,14 @@
 <style>
   :root{
     --bg:#e9eff6; --panel:#ffffff; --panel2:#f2f6fb; --ink:#16202e; --sub:#51637a;
-    --line:#c9d6e4; --cyan:#0e7fa8; --amber:#b96a1e; --violet:#6d4fc2; --rose:#c2455a; --green:#2e7d5b;
+    --line:#c9d6e4; --cyan:#0e7fa8; --amber:#b96a1e; --violet:#6d4fc2; --rose:#c2455a; --green:#2e7d5b; --copper:#96602a; --plum:#a83272;
     --chip:#eef3f9; --chip-on:#16202e; --chip-on-ink:#eaf4fb;
     --shadow:0 10px 28px rgba(22,32,46,.10);
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0d1622; --panel:#16202e; --panel2:#1b2939; --ink:#eaf4fb; --sub:#9db4c9;
-      --line:#2b3d54; --cyan:#7fd4ee; --amber:#ffb066; --violet:#b18cff; --rose:#ff8fa3; --green:#7fe0b2;
+      --line:#2b3d54; --cyan:#7fd4ee; --amber:#ffb066; --violet:#b18cff; --rose:#ff8fa3; --green:#7fe0b2; --copper:#e8b078; --plum:#ff9ec7;
       --chip:#1e2e42; --chip-on:#eaf4fb; --chip-on-ink:#16202e;
       --shadow:0 10px 28px rgba(0,0,0,.35);
     }
@@ -43,8 +43,8 @@
   .lead b{color:var(--ink)}
   .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--sub)}
   .legend span{display:inline-flex;align-items:center;gap:7px}
-  .swatch{width:34px;height:5px;border-radius:3px;
-    background:linear-gradient(90deg,var(--cyan) 0 25%,var(--amber) 25% 50%,var(--rose) 50% 75%,var(--green) 75% 100%)}
+  .swatch{width:52px;height:5px;border-radius:3px;
+    background:linear-gradient(90deg,var(--cyan) 0 14.3%,var(--amber) 14.3% 28.6%,var(--rose) 28.6% 42.9%,var(--green) 42.9% 57.1%,var(--violet) 57.1% 71.4%,var(--copper) 71.4% 85.7%,var(--plum) 85.7% 100%)}
   .swatch.dot{width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--violet)}
 
   section{margin-top:34px}
@@ -99,16 +99,25 @@
   .chip.r2{border-color:var(--amber);color:var(--amber)}
   .chip.r3{border-color:var(--rose);color:var(--rose)}
   .chip.r4{border-color:var(--green);color:var(--green)}
+  .chip.r5{border-color:var(--violet);color:var(--violet)}
+  .chip.r6{border-color:var(--copper);color:var(--copper)}
+  .chip.r7{border-color:var(--plum);color:var(--plum)}
   .map-foot{margin-top:14px;font-size:13.5px;color:var(--sub)}
   .map-foot .k1{color:var(--cyan);font-weight:700}
   .map-foot .k2{color:var(--amber);font-weight:700}
   .map-foot .k3{color:var(--rose);font-weight:700}
   .map-foot .k4{color:var(--green);font-weight:700}
+  .map-foot .k5{color:var(--violet);font-weight:700}
+  .map-foot .k6{color:var(--copper);font-weight:700}
+  .map-foot .k7{color:var(--plum);font-weight:700}
 
   .route{margin-bottom:16px;--rc:var(--cyan)}
   .route.r2{--rc:var(--amber)}
   .route.r3{--rc:var(--rose)}
   .route.r4{--rc:var(--green)}
+  .route.r5{--rc:var(--violet)}
+  .route.r6{--rc:var(--copper)}
+  .route.r7{--rc:var(--plum)}
   .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .line-name{
     display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
@@ -143,7 +152,7 @@
   .terminus p b{color:var(--ink)}
   .term-label{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--rc)}
 
-  .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .room{padding:18px 18px 16px}
   .room .motif{height:54px;display:flex;align-items:center;margin-bottom:10px}
   .room h3{margin:0 0 5px;font-size:16.5px;font-weight:900;line-height:1.45}
@@ -181,7 +190,7 @@
     <h1>旅マップ<span class="q">｜〇〇MSって結局なんなん？</span></h1>
     <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
     <div class="legend" aria-label="凡例">
-      <span><i class="swatch"></i>4つの路線</span>
+      <span><i class="swatch"></i>7つの路線</span>
       <span><i class="swatch dot"></i>原理の部屋</span>
     </div>
   </header>
@@ -205,24 +214,23 @@
         <div class="shelf">
           <h3>分離する</h3>
           <div class="chips">
-            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip r3">LC</span><span class="chip r4">なし</span>
+            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip r3">LC</span><span class="chip r4">なし</span><span class="chip r5">LC</span><span class="chip r6">なし</span><span class="chip r7">CE</span>
           </div>
         </div>
         <div class="shelf">
           <h3>イオン化する（壊し方の軸）</h3>
           <div class="chips">
-            <span class="chip r1">ICP</span><span class="chip r2">EI</span>
-            <span class="chip r3">ESI</span><span class="chip r4">MALDI</span>
+            <span class="chip r1">ICP</span><span class="chip r2">EI</span><span class="chip r3">ESI</span><span class="chip r4">MALDI</span><span class="chip r5">ESI</span><span class="chip r6">ICP</span><span class="chip r7">ESI</span>
           </div>
         </div>
         <div class="shelf">
           <h3>質量で分ける</h3>
           <div class="chips">
-            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip r3">四重極×2</span><span class="chip r4">TOF</span>
+            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip r3">四重極×2</span><span class="chip r4">TOF</span><span class="chip r5">Orbitrap</span><span class="chip r6">四重極</span><span class="chip r7">MS</span>
           </div>
         </div>
       </div>
-      <p class="map-foot">乗れるのは <span class="k1">LC × ICP × 四重極</span>、<span class="k2">GC × EI × 四重極</span>、<span class="k3">LC × ESI × 四重極×2</span>、<span class="k4">なし × MALDI × TOF</span> の4路線。壊し方が違うと、終点で見えるものも変わります。</p>
+      <p class="map-foot">乗れるのは <span class="k1">LC × ICP × 四重極</span>、<span class="k2">GC × EI × 四重極</span>、<span class="k3">LC × ESI × 四重極×2</span>、<span class="k4">なし × MALDI × TOF</span>、<span class="k5">LC × ESI × Orbitrap</span>、<span class="k6">なし × ICP × 四重極</span>、<span class="k7">CE × ESI × MS</span> の7路線。壊し方が違うと、終点で見えるものも変わります。</p>
       <details class="aside">
         <summary>こぼれ話</summary>
         <p>分離・イオン化・質量分離は部品の組み合わせ。同じMSでも、壊し方が違えば見えるものが変わる。</p>
@@ -374,6 +382,105 @@
         <p>微生物のコロニーをそのまま測って指紋照合する同定法として、臨床検査に入っている。マトリックスがレーザーを身代わりに吸うから、大きな分子が壊れずに飛べる。</p>
       </details>
     </div>
+
+    <div class="card route r5">
+      <a class="card-link" href="shuang-zi-nolv/" aria-label="双子の旅（LC-ESI-Orbitrap線）に乗車する"></a>
+      <div class="route-head">
+        <div>
+          <span class="line-name">LC-ESI-Orbitrap 線</span>
+          <p class="route-title">双子の旅</p>
+          <p class="route-sub">名目質量は同じで、精密質量だけわずかに違う2つの物質が一緒に旅する。最後に「1本に見えたピークが実は2本」と分かる。</p>
+        </div>
+        <span class="go">乗車する</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>LCカラム</b><small>分かれ切らない</small></span></li>
+        <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
+        <li class="st"><span><b>Cトラップ</b><small>ためて一斉に注入</small></span></li>
+        <li class="st"><span><b>Orbitrap</b><small>振動数で量る</small></span></li>
+        <li class="st"><span><b>検出器</b><small>音程を聞き分ける</small></span></li>
+      </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="近接した2本のピークに分かれる模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <path d="M6 50 L40 50 Q48 50 52 28 Q56 10 60 28 Q62 38 66 38 Q70 38 72 28 Q76 10 80 28 Q84 50 92 50 L128 50"
+                fill="none" stroke="var(--violet)" stroke-width="2.5"/>
+          <text x="66" y="9" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">Δ mDa</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>分かれた2本のピーク。</b>四重極では1本に重なって見えた双子が、振動数のわずかな差で2人だと分かる。</p>
+      </div>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>精密質量が分かると、元素組成の候補が一気に絞れる。分解能が足りないとピークが太くなり、質量もどちらの組成にも合わない値になる——それが「何か混じってる」のサイン。</p>
+      </details>
+    </div>
+
+    <div class="card route r6">
+      <a class="card-link" href="yuan-su-bu-chun-wu-nolv/" aria-label="元素不純物の旅（ICP-MS線、ICH Q3D）に乗車する"></a>
+      <div class="route-head">
+        <div>
+          <span class="line-name">ICP-MS 線｜ICH Q3D</span>
+          <p class="route-title">元素不純物の旅</p>
+          <p class="route-sub">鉛などの元素不純物1個に乗る旅。分離はなしで、元素の総量を限度値と比べる。</p>
+        </div>
+        <span class="go">乗車する</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>酸分解</b><small>試料を溶かす</small></span></li>
+        <li class="st"><span><b>霧化</b><small>霧になる</small></span></li>
+        <li class="st"><span><b>プラズマ</b><small>原子まで分解</small></span></li>
+        <li class="st"><span><b>四重極</b><small>元素の m/z だけ通過</small></span></li>
+        <li class="st"><span><b>検出器</b><small>量を数える</small></span></li>
+      </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="元素ピークと限度値の比較の模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <rect x="34" y="26" width="18" height="24" fill="var(--copper)"/>
+          <rect x="72" y="38" width="18" height="12" fill="var(--copper)" opacity=".55"/>
+          <line x1="14" y1="18" x2="122" y2="18" stroke="var(--rose)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="122" y="12" text-anchor="end" font-size="10" fill="var(--sub)">限度</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>元素ピークとPDE換算限度との比較。</b>限度を下回っているかどうかが、この旅の終点。</p>
+      </div>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>限度値は1日摂取量（PDE）から換算される。形態は分からないので、毒性の高い無機ヒ素のように形態が問題になるものは、別途スペシエーションで測る。</p>
+      </details>
+    </div>
+
+    <div class="card route r7">
+      <a class="card-link" href="tang-suo-nolv/" aria-label="糖鎖の旅（CE-ESI-MS線）に乗車する"></a>
+      <div class="route-head">
+        <div>
+          <span class="line-name">CE-ESI-MS 線</span>
+          <p class="route-title">糖鎖の旅</p>
+          <p class="route-sub">抗体から切り出された糖鎖に乗る旅。細いキャピラリーの中で、電荷と形で泳ぎ分ける。</p>
+        </div>
+        <span class="go">乗車する</span>
+      </div>
+      <ol class="track">
+        <li class="st"><span><b>試料調製</b><small>抗体から切り出す</small></span></li>
+        <li class="st"><span><b>キャピラリー入口</b><small>細い管へ入る</small></span></li>
+        <li class="st"><span><b>CE分離</b><small>電場で泳ぎ分ける</small></span></li>
+        <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
+        <li class="st"><span><b>MS</b><small>質量で確かめる</small></span></li>
+      </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="エレクトロフェログラムのピーク列の模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <path d="M6 50 L24 50 Q28 50 30 36 Q32 24 34 36 Q36 50 42 50 Q46 50 48 22 Q50 8 52 22 Q54 50 62 50 Q66 50 68 32 Q70 20 72 32 Q74 50 82 50 Q86 50 88 40 Q90 32 92 40 Q94 50 102 50 Q105 50 107 42 Q109 36 111 42 Q113 50 128 50"
+                fill="none" stroke="var(--plum)" stroke-width="2.5"/>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>エレクトロフェログラムのピーク列。</b>似た糖鎖が順番に並んで出てきて、プロファイルとして読める。</p>
+      </div>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>糖鎖プロファイルはバイオ医薬品の品質特性のひとつ。同じ組成で枝の付き方が違う異性体は、質量だけでは区別できない——だから電荷と形で分けるCEの出番になる。</p>
+      </details>
+    </div>
   </section>
 
   <section aria-labelledby="h-rooms">
@@ -436,6 +543,28 @@
         <details class="aside">
           <summary>こぼれ話</summary>
           <p>m/z 75はArCl⁺と重なってヒ素が見えにくい。酸素と反応させて91へ移すと、邪魔者がついて来られない。</p>
+        </details>
+      </div>
+
+      <div class="card room">
+        <a class="card-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="測り方って何を見てる？の部屋へ"></a>
+        <div class="motif">
+          <svg width="110" height="54" viewBox="0 0 110 54" role="img" aria-label="m/z軸をなめるスキャンの模式図">
+            <line x1="6" y1="44" x2="104" y2="44" stroke="var(--line)" stroke-width="2"/>
+            <g stroke="var(--sub)" stroke-width="3">
+              <line x1="16" y1="44" x2="16" y2="30"/><line x1="34" y1="44" x2="34" y2="22"/>
+              <line x1="76" y1="44" x2="76" y2="26"/><line x1="94" y1="44" x2="94" y2="34"/>
+            </g>
+            <rect x="46" y="8" width="18" height="38" fill="none" stroke="var(--violet)" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <line x1="55" y1="44" x2="55" y2="16" stroke="var(--violet)" stroke-width="4"/>
+          </svg>
+        </div>
+        <h3>測り方って何を見てる？</h3>
+        <p>同じイオンの群れをスキャン／SIM／MRM／TOF／Orbitrapで切り替えて、何が記録され、何が捨てられるかを見比べる。</p>
+        <span class="go">部屋へ</span>
+        <details class="aside">
+          <summary>こぼれ話</summary>
+          <p>SIMやMRMでは、見ていないものは存在しないことになる。TOFは毎回全部を見るから、後から掘り返せる。</p>
         </details>
       </div>
     </div>

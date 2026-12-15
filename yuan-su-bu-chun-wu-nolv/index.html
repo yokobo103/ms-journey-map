@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>元素不純物の旅｜ICP-MSとICH Q3D</title>
+<style>
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --panel2:#e3ebf0; --ink:#16232c; --sub:#5a6d78;
+  --line:#c9d6de; --accent:#0e7c86; --accent2:#e07a1f; --good:#1e8a4c; --bad:#c93a3a;
+  --chip:#dce9ee; --shadow:0 10px 30px rgba(20,50,70,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c141a; --panel:#15222b; --panel2:#1c2e3a; --ink:#e8f1f5; --sub:#9db4c0;
+    --line:#2c4353; --accent:#2fc4cf; --accent2:#f59a3c; --good:#3ecf7a; --bad:#ff6b6b;
+    --chip:#1e3542; --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,summary,input{min-height:40px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 10px}
+h1{font-size:clamp(24px,4.5vw,38px);margin:2px 0 4px;letter-spacing:.01em}
+.lead{color:var(--sub);margin:0 0 6px;line-height:1.7;font-size:15px}
+.lead b{color:var(--ink)}
+.distinct{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;
+  padding:4px 12px;font-size:13px;margin:4px 0 14px}
+/* 全体マップ */
+.map{display:flex;align-items:stretch;gap:0;margin:6px 0 14px}
+.station{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--sub);
+  padding:9px 4px 7px;font-size:12.5px;line-height:1.35;text-align:center;position:relative}
+.station:first-child{border-radius:12px 0 0 12px}
+.station:last-child{border-radius:0 12px 12px 0}
+.station .no{display:block;font-size:11px;letter-spacing:.08em}
+.station .nm{display:block;font-weight:700;font-size:13.5px;color:var(--ink)}
+.station.active{background:var(--accent);border-color:var(--accent);color:#eaffff}
+.station.active .nm{color:#fff}
+.station.done{color:var(--accent)}
+@media(max-width:640px){.station{font-size:10.5px;padding:8px 2px 6px}.station .nm{font-size:11.5px}}
+/* メイン */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:16/9.4;background:#0d1b26}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.controls button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:6px 14px;font-size:14px}
+.controls button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;min-width:96px}
+.controls input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.controls select{min-height:40px;font:inherit;background:var(--panel2);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.cam{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.cam button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.side .kicker{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+.side h2{margin:2px 0 8px;font-size:21px}
+.side p{line-height:1.75;font-size:14.5px;margin:0 0 10px}
+.feat{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;margin-bottom:10px}
+.feat b{color:var(--accent)}
+details{border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;font-weight:700;color:var(--accent);display:flex;align-items:center;font-size:14.5px}
+details p{font-size:13.5px;color:var(--sub)}
+/* 介入 */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px;margin-top:14px}
+.panel h2{margin:0 0 4px;font-size:18px}
+.panel .note{color:var(--sub);font-size:13px;line-height:1.65;margin:0 0 12px}
+.ivgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.ivgrid{grid-template-columns:1fr}}
+.iv h3{margin:0 0 8px;font-size:14.5px}
+.elbtns{display:flex;flex-wrap:wrap;gap:7px}
+.elbtns button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.3}
+.elbtns button small{display:block;font-size:11px;color:var(--sub)}
+.elbtns button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.elbtns button[aria-pressed=true] small{color:#dff6f8}
+.toggle{display:flex;gap:7px}
+.toggle button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:8px;font-size:14px}
+.toggle button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.iv p{font-size:13px;color:var(--sub);line-height:1.65;margin:8px 0 0}
+.iv input[type=range]{width:100%;accent-color:var(--accent2)}
+.readout{font-size:14px;font-weight:700}
+.readout span{color:var(--accent2)}
+/* 結果 */
+.result{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.result{grid-template-columns:1fr}}
+.iso{display:flex;align-items:flex-end;gap:6px;height:130px;padding-top:18px;border-bottom:2px solid var(--line)}
+.iso .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.iso .fill{width:78%;border-radius:5px 5px 0 0;background:var(--sub);opacity:.55;min-height:3px;transition:height .35s}
+.iso .bar.target .fill{background:var(--accent2);opacity:1}
+.iso .lab{font-size:11.5px;color:var(--sub);margin-top:5px;white-space:nowrap}
+.iso .bar.target .lab{color:var(--ink);font-weight:700}
+.limitbar{height:26px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;position:relative;overflow:hidden;margin:10px 0 6px}
+.limitbar .fill{position:absolute;inset:0 auto 0 0;background:var(--good);transition:width .35s}
+.limitbar .fill.over{background:var(--bad)}
+.limitbar .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.small{font-size:12.5px;color:var(--sub);line-height:1.65}
+.big{font-size:20px;font-weight:800}
+/* こぼれ話 */
+.kobo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.kobo{grid-template-columns:1fr}}
+.kobo details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 16px 12px;box-shadow:var(--shadow)}
+.kobo summary{font-size:15px;color:var(--ink)}
+.kobo summary::before{content:"こぼれ話";font-size:11px;background:var(--chip);color:var(--accent);
+  border-radius:999px;padding:2px 9px;margin-right:9px;white-space:nowrap}
+.kobo p{color:var(--sub);font-size:13.5px;line-height:1.75}
+footer{text-align:center;padding:22px 0 8px;font-size:13px;color:var(--sub)}
+footer a{color:var(--sub);text-decoration:none;padding:8px 6px;display:inline-block}
+footer a:hover{color:var(--accent);text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>元素不純物の旅</h1>
+  <p class="lead">医薬品の中に紛れ込んだ<b>微量元素不純物の原子1個</b>に乗って、ICP-MSを旅します。
+  ICH Q3Dが管理するのは「どの化合物か」ではなく、<b>元素が総量でどれだけ入っているか</b>です。</p>
+  <span class="distinct">分離なし（LCは通らない）／ 見るのは元素の総量 ／ 形態は分からない</span>
+
+  <nav class="map" id="map" aria-label="全体マップ"></nav>
+
+  <div class="grid">
+    <section class="stage">
+      <canvas id="cv" aria-label="元素不純物の原子がICP-MSを旅するアニメーション"></canvas>
+      <div class="controls">
+        <button class="primary" id="playBtn">▶ 再生</button>
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="再生位置">
+        <select id="speed" aria-label="再生速度">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+        </select>
+        <div class="cam">カメラ
+          <button id="camWide" aria-pressed="true">全体</button>
+          <button id="camAtom" aria-pressed="false">原子目線</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="kicker" id="sceneKicker"></div>
+      <h2 id="sceneTitle"></h2>
+      <p id="sceneText"></p>
+      <div class="feat" id="sceneFeat"></div>
+      <details id="whyBox">
+        <summary>なぜ？</summary>
+        <p id="sceneWhy"></p>
+      </details>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <h2>条件を変えてみる</h2>
+    <p class="note">特徴だけ渡します。何が変わるかは、旅と下の結果を見て考察してください。</p>
+    <div class="ivgrid">
+      <div class="iv">
+        <h3>① 元素（ICH Q3D Class 1）</h3>
+        <div class="elbtns" id="elBtns"></div>
+        <p id="elNote"></p>
+      </div>
+      <div class="iv">
+        <h3>② コリジョン／リアクションセル</h3>
+        <div class="toggle">
+          <button id="cellOff" aria-pressed="true">なし</button>
+          <button id="cellOn" aria-pressed="false">あり</button>
+        </div>
+        <p>四重極の手前で、ガスとぶつける／反応させる部屋。主人公と同じ m/z に紛れ込む干渉イオンに効きます。</p>
+      </div>
+      <div class="iv">
+        <h3>③ 試料濃度（主成分の濃さ）</h3>
+        <div class="readout">主成分 <span id="concVal"></span></div>
+        <input type="range" id="conc" min="1" max="100" value="20" aria-label="試料濃度">
+        <p id="concNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>終点で見えるもの</h2>
+    <p class="note">検出器が数えているのは<b>元素イオンのカウント</b>です。元の化合物の形（酸化物だったか、塩だったか、有機物にくっついていたか）は、プラズマで消えたので分かりません。</p>
+    <div class="result">
+      <div>
+        <div class="readout" id="isoTitle"></div>
+        <div class="iso" id="isoChart"></div>
+        <p class="small" id="isoNote"></p>
+      </div>
+      <div>
+        <div class="readout">限度値との比較（例）</div>
+        <p class="small" style="margin:6px 0 0">経口PDE（代表値）<span class="big" id="pdeVal"></span> µg/day。
+        1日服用量を1 gと仮定すると、濃度限度は <b id="limitVal"></b> µg/g（ppm）。</p>
+        <div class="limitbar"><div class="fill" id="limitFill"></div><div class="mark" id="limitMark"></div></div>
+        <p class="small" id="limitNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="kobo">
+    <details>
+      <summary>Q3Dのクラス分けは何で決まる？</summary>
+      <p>ICH Q3Dは元素不純物を、<b>毒性の強さ</b>と<b>医薬品に混入する可能性</b>でクラス分けします。Class 1（Cd・Pb・無機As・Hg）は毒性が高く、意図的に加えることはまずないのに環境や原料から入り得るため、すべての製剤でリスク評価の対象です。Class 2Aは混入可能性が比較的高く、2Bは意図的に加えた場合のみ、Class 3は経口では毒性が低め、という整理です。だから「測るかどうか」は元素ごとに一律ではなく、工程・原料・設備からの混入経路を評価して決めます。</p>
+    </details>
+    <details>
+      <summary>限度値は「濃度」ではなく「1日量」から来る</summary>
+      <p>Q3Dの限度値の出発点はPDE（Permitted Daily Exposure：1日あたり許容曝露量、µg/day）です。製剤中の濃度限度は「PDE ÷ 1日の最大服用量」で換算します。同じ原薬でも、1日0.1 gしか飲まない薬と2 g飲む薬では、許される濃度が20倍違います。ICP-MSの結果（µg/g）だけ見ても合否は決まらず、服用量とセットで初めて意味を持ちます。上の比較は1日1 gの仮定の例です。</p>
+    </details>
+    <details>
+      <summary>ヒ素は「総量」では足りないことがある</summary>
+      <p>Q3Dで厳しく管理されるのは<b>無機ヒ素</b>で、魚介に多いアルセノベタインのような有機ヒ素は毒性がずっと低めです。でもICP-MS単体はプラズマで全部バラバラにして総量しか見ないので、形態の区別がつきません。総ヒ素が高く出たら、LCで形態を分けてからICP-MSに入れるスペシエーション（形態分析）で無機ヒ素だけを評価します。あちらは「アルセノベタインの旅」の世界で、この旅とは役割が違います。</p>
+    </details>
+  </div>
+
+  <footer><a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- データ ---------- */
+var ELEMENTS = {
+  Pb:{sym:"Pb",name:"鉛",pde:5,color:"#f5b83c",target:208,
+      isotopes:[[204,1.4],[206,24.1],[207,22.1],[208,52.4]],
+      interference:"208 は干渉が比較的少なく、素直に測りやすい同位体。",
+      note:"経口PDE 5 µg/day。Class 1の中でも限度が厳しい部類。同位体が4本に分かれるので、測るのは一番多い 208Pb（約52%）。",
+      content:2.1},
+  Cd:{sym:"Cd",name:"カドミウム",pde:5,color:"#3ecf7a",target:114,
+      isotopes:[[106,1.3],[108,0.9],[110,12.5],[111,12.8],[112,24.1],[113,12.2],[114,28.7],[116,7.5]],
+      interference:"114 には 114Sn（スズの同位体）が重なり、MoO+ の干渉も受ける。",
+      note:"経口PDE 5 µg/day。同位体が8本に散らばるので、1本あたりの信号は小さくなる。114Cd が最大だが干渉も多い。",
+      content:0.9},
+  As:{sym:"As",name:"ヒ素（無機）",pde:15,color:"#ff7a59",target:75,
+      isotopes:[[75,100]],
+      interference:"75 は 40Ar35Cl+（プラズマのArと試料のClが合体）がぴったり重なる、ICP-MSの有名な干渉。",
+      note:"経口PDE 15 µg/day（無機ヒ素として）。同位体は 75As の1本だけ。その1本に ArCl+ 干渉が重なるのが悩みどころ。",
+      content:6.4},
+  Hg:{sym:"Hg",name:"水銀",pde:30,color:"#b18cff",target:202,
+      isotopes:[[196,0.2],[198,10.0],[199,16.9],[200,23.1],[201,13.2],[202,29.9],[204,6.9]],
+      interference:"202 は比較的素直。ただしHgは装置内に吸着して残りやすく、メモリー効果に注意。",
+      note:"経口PDE 30 µg/day。Class 1の中では限度が緩め。揮発しやすく、分解・導入の過程で逃げたり残ったりしやすい元素。",
+      content:4.2}
+};
+var SCENES = [
+ {nm:"分解", title:"試料調製：酸で溶かす",
+  text:"錠剤や原薬を酸に入れ、マイクロ波分解で有機物を壊して溶液にします。主人公の原子は、有機物の大群の中にぽつんと1個。ここではまだ化合物の一部です。",
+  feat:"特徴：<b>分離はしない</b>。LCで分ける代わりに、全部溶かして元素だけを数える準備をします。",
+  why:"ICP-MSは溶液を霧にしてプラズマへ送る装置なので、固体はまず溶かす必要があります。酸分解で有機マトリックスを壊しておくと、後のプラズマと導入系の負担が減ります。ただし揮発性のHgなどは、分解条件を誤ると逃げてしまうことがあります。"},
+ {nm:"霧化", title:"ネブライザー：霧になる",
+  text:"溶液はネブライザーで細かい霧になり、スプレーチャンバーを通ります。大きな液滴は壁に当たってドレンへ流れ、細かい霧だけがプラズマへ進みます。",
+  feat:"特徴：プラズマに届くのは霧の<b>数％程度</b>。大部分はドレン行き。それでも感度が足りるのがICP-MSです。",
+  why:"大きな液滴がそのままプラズマに入ると、プラズマが冷えてイオン化が不安定になります。スプレーチャンバーは粒径の選別器で、細かい霧だけを通すことで安定した信号を得ます。導入効率の低さは、内標準元素で補正するのが定石です。"},
+ {nm:"プラズマ", title:"ICPプラズマ：形が消える",
+  text:"アルゴンプラズマは6000〜10000 K。分子は原子にバラバラになり、さらに電子を1個失って元素イオンになります。主人公が元どんな化合物だったかは、ここで消えます。",
+  feat:"特徴：残るのは<b>元素イオンだけ</b>。だから形態（無機／有機、酸化状態）は分かりません。",
+  why:"プラズマの温度は太陽表面に匹敵し、ほとんどの元素が効率よく一価の陽イオンになります。分子構造の情報が消える代わりに、元素ごとに決まった m/z のイオンが得られる——これが「総量測定」になる理由です。イオン化しにくい元素（Asなど）は感度が低めになります。"},
+ {nm:"四重極", title:"コーン→四重極：同位体を選ぶ",
+  text:"イオンはサンプリングコーンの小さな穴から真空側へ吸い込まれ、四重極で m/z が選ばれます。通れるのは目的の同位体だけ。同じ m/z の干渉イオンも一緒に通ろうとします。",
+  feat:"特徴：四重極が見ているのは<b>m/zだけ</b>。同じ質量の干渉イオンとは区別がつきません。",
+  why:"四重極は電圧の条件に合う m/z のイオンだけを安定に通すフィルターです。ArCl+ のように目的イオンと同じ m/z を持つ干渉は素通りしてしまうため、コリジョン／リアクションセルで干渉だけを壊す・ずらす工夫が使われます。Asでは酸素と反応させて 75As+ → 91AsO+ にマスシフトし、ArCl+ のいない m/z 91 で測る方法があります。"},
+ {nm:"検出", title:"検出器：カウントして限度と比べる",
+  text:"検出器はイオンを1個ずつ数えます。同位体パターンが天然の比率と合っているかを確認し、濃度に換算して、PDEから求めた限度値と比べます。",
+  feat:"特徴：終点で見えるのは<b>元素ごとの量と、限度に対する割合</b>。化合物の姿はもうありません。",
+  why:"同位体パターンは元素の指紋です。複数の同位体を測って比率が天然同位体比とずれていれば、干渉が乗っているサインになります。定量は検量線と内標準で補正し、最終的には「1日服用量あたり何µgか」に換算してPDEと比較します。"}
+];
+var state = {t:0, playing:false, speed:1, el:"Pb", cell:false, conc:20, camAtom:false};
+
+/* ---------- マップ ---------- */
+var mapEl = document.getElementById("map");
+SCENES.forEach(function(s,i){
+  var b=document.createElement("button"); b.className="station"; b.type="button";
+  b.innerHTML='<span class="no">駅 '+(i+1)+'</span><span class="nm">'+s.nm+'</span>';
+  b.addEventListener("click",function(){ state.t=i/5+0.001; sync(); });
+  mapEl.appendChild(b);
+});
+
+/* ---------- 元素ボタン ---------- */
+var elBtns=document.getElementById("elBtns");
+Object.keys(ELEMENTS).forEach(function(k){
+  var e=ELEMENTS[k], b=document.createElement("button"); b.type="button"; b.dataset.el=k;
+  b.innerHTML=e.sym+" "+e.name+"<small>経口PDE "+e.pde+" µg/day</small>";
+  b.addEventListener("click",function(){ state.el=k; sync(); });
+  elBtns.appendChild(b);
+});
+
+/* ---------- コントロール ---------- */
+var playBtn=document.getElementById("playBtn"), scrub=document.getElementById("scrub");
+playBtn.addEventListener("click",function(){
+  if(state.t>=0.999) state.t=0;
+  state.playing=!state.playing; sync();
+});
+scrub.addEventListener("input",function(){ state.t=scrub.value/1000; state.playing=false; sync(); });
+document.getElementById("speed").addEventListener("change",function(e){ state.speed=parseFloat(e.target.value); });
+document.getElementById("cellOff").addEventListener("click",function(){ state.cell=false; sync(); });
+document.getElementById("cellOn").addEventListener("click",function(){ state.cell=true; sync(); });
+document.getElementById("conc").addEventListener("input",function(e){ state.conc=+e.target.value; sync(); });
+document.getElementById("camWide").addEventListener("click",function(){ state.camAtom=false; sync(); });
+document.getElementById("camAtom").addEventListener("click",function(){ state.camAtom=true; sync(); });
+
+/* ---------- 結果表示 ---------- */
+function suppression(){ return Math.max(0,(state.conc-30))*0.9; } /* % */
+function interferenceLevel(){
+  var base={Pb:4,Cd:35,As:85,Hg:8}[state.el];
+  return state.cell? Math.round(base*0.06) : base;
+}
+function renderResults(){
+  var e=ELEMENTS[state.el];
+  document.getElementById("elNote").textContent=e.note;
+  Array.prototype.forEach.call(elBtns.children,function(b){
+    b.setAttribute("aria-pressed", b.dataset.el===state.el ? "true":"false");
+  });
+  document.getElementById("cellOff").setAttribute("aria-pressed", state.cell?"false":"true");
+  document.getElementById("cellOn").setAttribute("aria-pressed", state.cell?"true":"false");
+  document.getElementById("camWide").setAttribute("aria-pressed", state.camAtom?"false":"true");
+  document.getElementById("camAtom").setAttribute("aria-pressed", state.camAtom?"true":"false");
+  playBtn.textContent = state.playing? "❚❚ 一時停止" : (state.t>=0.999? "↺ もう一度" : "▶ 再生");
+
+  var concLabel = state.conc<=30? "薄め（"+state.conc+" mg/mL相当）" :
+                  state.conc<=65? "中くらい（"+state.conc+" mg/mL相当）" : "濃い（"+state.conc+" mg/mL相当）";
+  document.getElementById("concVal").textContent=concLabel;
+  var sup=Math.round(suppression());
+  document.getElementById("concNote").textContent = sup===0?
+    "マトリックス効果は小さい範囲。信号は素直に出ます。" :
+    "主成分が濃いと、イオン化や導入が邪魔されて信号が約"+sup+"%抑制されます（マトリックス効果）。内標準で補正しきれないと、実際より低く出ます。";
+
+  /* 同位体チャート */
+  var chart=document.getElementById("isoChart"); chart.innerHTML="";
+  var max=Math.max.apply(null,e.isotopes.map(function(x){return x[1];}));
+  var shownMass = (state.el==="As" && state.cell)? 91 : e.target;
+  document.getElementById("isoTitle").textContent =
+    e.sym+" の同位体パターン（天然同位体比）— 測るのは m/z "+shownMass+
+    ((state.el==="As"&&state.cell)? "（75As+ を酸素で 91AsO+ にマスシフト）":"");
+  e.isotopes.forEach(function(iso){
+    var d=document.createElement("div");
+    d.className="bar"+(iso[0]===e.target?" target":"");
+    d.innerHTML='<div class="fill" style="height:'+Math.max(3,iso[1]/max*100)+'%"></div>'+
+                '<div class="lab">'+iso[0]+e.sym+'<br>'+iso[1]+'%</div>';
+    chart.appendChild(d);
+  });
+  var intf=interferenceLevel();
+  document.getElementById("isoNote").textContent =
+    e.interference+" 干渉の乗り具合（模式）："+(state.cell? "セルありで約"+intf+"%まで低減。" : "セルなしで信号の約"+intf+"%分が上乗せされる恐れ。");
+
+  /* 限度比較：含有量の例に干渉（上乗せ）と抑制（低下）を反映 */
+  var apparent = e.content*(1+intf/100)*(1-suppression()/100);
+  document.getElementById("pdeVal").textContent=e.pde;
+  document.getElementById("limitVal").textContent=e.pde;
+  var pct=apparent/e.pde*100;
+  var fill=document.getElementById("limitFill");
+  fill.style.width=Math.min(100,pct/1.4)+"%";
+  fill.className="fill"+(pct>100?" over":"");
+  document.getElementById("limitMark").style.left=(100/1.4)+"%";
+  document.getElementById("limitNote").innerHTML =
+    "この試料の含有量（例）"+e.content+" µg/g。いまの条件で測ると見かけ上 <b>"+apparent.toFixed(1)+
+    " µg/g（限度の約"+Math.round(pct)+"%）</b> と出ます。"+
+    (pct>100? "限度を超えて見えます——本当に超えているのか、干渉の上乗せかを見分ける必要があります。" :
+     "限度内に見えます——ただし信号抑制が強い条件では、本当はもっと多いのに低く出ている可能性に注意。");
+}
+
+var curScene=-1;
+function sync(){
+  var idx=Math.min(4,Math.floor(state.t*5));
+  if(idx!==curScene){
+    curScene=idx;
+    var s=SCENES[idx];
+    document.getElementById("sceneKicker").textContent="駅 "+(idx+1)+" / 5";
+    document.getElementById("sceneTitle").textContent=s.title;
+    document.getElementById("sceneText").textContent=s.text;
+    document.getElementById("sceneFeat").innerHTML=s.feat;
+    document.getElementById("sceneWhy").textContent=s.why;
+    document.getElementById("whyBox").open=false;
+  }
+  Array.prototype.forEach.call(mapEl.children,function(b,i){
+    b.className="station"+(i===idx?" active":(i<idx?" done":""));
+  });
+  if(document.activeElement!==scrub) scrub.value=Math.round(state.t*1000);
+  renderResults();
+}
+
+/* ---------- キャンバス ---------- */
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var W=960,H=564;
+function resize(){
+  var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  cv.width=r.width*dpr; cv.height=r.width*(H/W)*dpr;
+}
+window.addEventListener("resize",resize);
+
+function seeded(i){ var x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function lerp(a,b,t){return a+(b-a)*t;}
+function clamp01(x){return Math.max(0,Math.min(1,x));}
+function ease(t){return t*t*(3-2*t);}
+
+function atom(x,y,r,e,label,charge){
+  var g=ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.15,x,y,r);
+  g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,e.color); g.addColorStop(1,"rgba(0,0,0,0.35)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle="#12222d"; ctx.font="700 "+Math.max(11,r*0.72)+"px sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(label||e.sym,x,y+1);
+  if(charge){ ctx.fillStyle="#ffe27a"; ctx.font="700 15px sans-serif";
+    ctx.fillText("+",x+r*0.85,y-r*0.85); }
+}
+function crowd(n,seedBase,x0,x1,y0,y1,time,drift){
+  for(var i=0;i<n;i++){
+    var sx=seeded(seedBase+i*3), sy=seeded(seedBase+i*3+1), sr=seeded(seedBase+i*3+2);
+    var x=lerp(x0,x1,sx)+Math.sin(time*0.7+i)*drift;
+    var y=lerp(y0,y1,sy)+Math.cos(time*0.6+i*1.7)*drift;
+    var cols=["#7fa8bd","#5d8aa3","#9fc3d4","#c8d8a8","#d8c8a8"];
+    ctx.fillStyle=cols[i%cols.length]; ctx.globalAlpha=0.75;
+    ctx.beginPath(); ctx.arc(x,y,5+sr*9,0,7); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+function label(x,y,text,color,size,align){
+  ctx.fillStyle=color||"#cfe3ec"; ctx.font="600 "+(size||15)+"px sans-serif";
+  ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillText(text,x,y);
+}
+function arrow(x0,y0,x1,y1,color){
+  ctx.strokeStyle=color||"rgba(207,227,236,.6)"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);
+  ctx.fillStyle=color||"rgba(207,227,236,.6)";
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x1-11*Math.cos(a-0.42),y1-11*Math.sin(a-0.42));
+  ctx.lineTo(x1-11*Math.cos(a+0.42),y1-11*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawScene(idx,p,time){
+  var e=ELEMENTS[state.el];
+  var density=Math.round(14+state.conc*0.55);
+  ctx.clearRect(0,0,W,H);
+  var bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#10222f"); bg.addColorStop(1,"#0a1721");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  if(idx===0){ /* 分解 */
+    label(480,44,"マイクロ波分解容器（酸の中）","#9fc3d4",16);
+    ctx.strokeStyle="#5d8aa3"; ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(300,90); ctx.lineTo(660,90); ctx.lineTo(620,470); ctx.lineTo(340,470); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle="rgba(46,120,150,.28)";
+    ctx.beginPath(); ctx.moveTo(308,150); ctx.lineTo(652,150); ctx.lineTo(620,470); ctx.lineTo(340,470); ctx.closePath(); ctx.fill();
+    /* 錠剤のかけらが崩れる */
+    var frag=1-ease(clamp01(p*1.4));
+    for(var i=0;i<7;i++){
+      var fx=380+seeded(i*7)*200, fy=200+seeded(i*7+1)*180;
+      ctx.save(); ctx.translate(fx,fy); ctx.rotate(seeded(i)*3+time*0.15);
+      ctx.fillStyle="rgba(232,238,240,"+(0.25+0.65*frag)+")";
+      var s=16+seeded(i*3)*26;
+      ctx.fillRect(-s/2,-s/3,s,s*0.66); ctx.restore();
+    }
+    crowd(Math.round(density*(0.4+0.6*p)),11,345,615,175,450,time,5);
+    var ax=480+Math.sin(time*0.8)*70, ay=lerp(250,330,ease(p))+Math.cos(time)*14;
+    /* 化合物の相棒（酸素など）が離れていく */
+    var sep=ease(clamp01((p-0.35)/0.6))*90;
+    [[-1,-0.4],[1,-0.5],[0.2,1]].forEach(function(d,i){
+      ctx.fillStyle="#e88a8a"; ctx.globalAlpha=1-sep/130;
+      ctx.beginPath(); ctx.arc(ax+d[0]*(34+sep),ay+d[1]*(30+sep),12,0,7); ctx.fill();
+      ctx.globalAlpha=1; label(ax+d[0]*(34+sep),ay+d[1]*(30+sep),"O","#3a1414",12);
+    });
+    atom(ax,ay,27,e);
+    label(480,512,"有機物の大群の中に、主人公の原子が1個（まだ化合物の一部）","#cfe3ec",16);
+  }
+  else if(idx===1){ /* 霧化 */
+    label(150,60,"試料溶液","#9fc3d4",15);
+    ctx.strokeStyle="#5d8aa3"; ctx.lineWidth=4;
+    ctx.strokeRect(80,110,140,300);
+    ctx.fillStyle="rgba(46,120,150,.35)"; ctx.fillRect(84,190,132,216);
+    crowd(Math.round(density*0.5),31,95,205,205,395,time,4);
+    /* ネブライザー */
+    ctx.fillStyle="#33566b"; ctx.fillRect(240,215,90,60);
+    label(285,245,"ネブライザー","#e8f4f9",14);
+    arrow(222,245,238,245); arrow(332,245,395,245);
+    label(360,215,"Arガス","#9fc3d4",13);
+    /* スプレーチャンバー */
+    ctx.strokeStyle="#5d8aa3"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(400,120); ctx.lineTo(760,120); ctx.lineTo(760,330);
+    ctx.lineTo(640,430); ctx.lineTo(640,500); ctx.lineTo(520,500); ctx.lineTo(520,430);
+    ctx.lineTo(400,330); ctx.closePath(); ctx.stroke();
+    label(580,148,"スプレーチャンバー","#9fc3d4",15);
+    /* 液滴：大部分はドレンへ、細かい霧は右上へ */
+    for(var i=0;i<46;i++){
+      var ph=(p*1.15+seeded(i*5))%1, big=seeded(i*5+1)>0.16;
+      var x,y;
+      if(big){ x=lerp(415,560+seeded(i)*90,ease(ph)); y=lerp(245,470,ease(ph*ph)); }
+      else{ x=lerp(415,745,ease(ph)); y=lerp(245,185,ease(ph))+Math.sin(i+time*2)*10; }
+      ctx.fillStyle=big?"rgba(127,168,189,.8)":"rgba(190,228,240,.95)";
+      ctx.beginPath(); ctx.arc(x,y,big?7+seeded(i*3)*7:3.5,0,7); ctx.fill();
+    }
+    var ap=clamp01(p*1.15);
+    var ax2=lerp(150,745,ease(ap)), ay2=ap<0.35? lerp(300,245,ease(ap/0.35)) : lerp(245,185,ease((ap-0.35)/0.65));
+    atom(ax2,ay2,23,e);
+    arrow(762,185,850,185,"#7fd4dc"); label(845,150,"プラズマへ","#7fd4dc",15);
+    label(580,530,"大きな液滴はドレンへ（大部分）。細かい霧だけが進む","#cfe3ec",16);
+    label(580,468,"ドレン","#7fa8bd",13);
+  }
+  else if(idx===2){ /* プラズマ */
+    label(480,42,"ICPプラズマ（Ar、6000〜10000 K）","#ffd9a0",17);
+    /* トーチ */
+    ctx.strokeStyle="#5d8aa3"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(190,150); ctx.lineTo(770,150); ctx.lineTo(770,430); ctx.lineTo(190,430); ctx.closePath(); ctx.stroke();
+    /* 炎 */
+    for(var f=0;f<5;f++){
+      var fx2=300+f*90, fl=190+Math.sin(time*6+f*2)*22;
+      var fg=ctx.createRadialGradient(fx2,400,10,fx2,400-fl*0.5,fl);
+      fg.addColorStop(0,"rgba(255,240,200,.95)");
+      fg.addColorStop(0.35,"rgba(255,170,70,.75)");
+      fg.addColorStop(0.7,"rgba(240,90,60,.35)");
+      fg.addColorStop(1,"rgba(240,90,60,0)");
+      ctx.fillStyle=fg;
+      ctx.beginPath(); ctx.ellipse(fx2,400-fl*0.42,52,fl*0.58,0,0,7); ctx.fill();
+    }
+    /* Ar原子の流れ */
+    for(var i=0;i<36;i++){
+      var ph2=(seeded(i*9)+time*0.12)%1;
+      var x=lerp(215,745,ph2), y=200+seeded(i*9+1)*210+Math.sin(time*3+i)*8;
+      ctx.fillStyle="rgba(150,200,230,.55)";
+      ctx.beginPath(); ctx.arc(x,y,5+seeded(i)*5,0,7); ctx.fill();
+      if(i%6===0) label(x,y,"Ar","rgba(220,240,250,.8)",10);
+    }
+    /* 主人公：分子→原子→イオン */
+    var ax3=lerp(240,720,ease(p)), ay3=300+Math.sin(p*9)*26;
+    var ion=ease(clamp01((p-0.45)/0.4));
+    var sep2=ease(clamp01(p/0.45))*120;
+    [[-1,-0.5],[1,-0.6],[0.3,1]].forEach(function(d){
+      ctx.globalAlpha=Math.max(0,1-sep2/110);
+      ctx.fillStyle="#e88a8a";
+      ctx.beginPath(); ctx.arc(ax3+d[0]*(32+sep2),ay3+d[1]*(28+sep2),11,0,7); ctx.fill();
+      ctx.globalAlpha=1;
+    });
+    if(ion>0){ /* 飛んでいく電子 */
+      ctx.fillStyle="#ffe27a";
+      ctx.beginPath(); ctx.arc(ax3+ion*120,ay3-ion*130,6,0,7); ctx.fill();
+      label(ax3+ion*120+16,ay3-ion*130,"e⁻","#ffe27a",14);
+    }
+    atom(ax3,ay3,26,e,null,ion>0.5);
+    var stageTxt = p<0.4? "分子の形が壊れていく…" : (p<0.75? "原子になった" : "電子を失って "+e.sym+"⁺ イオンに");
+    label(480,492,stageTxt,"#ffe9c4",18);
+    label(480,526,"元の化合物の姿はここで消える。残るのは元素イオンだけ","#cfe3ec",15);
+  }
+  else if(idx===3){ /* 四重極 */
+    label(120,52,"サンプリングコーン","#9fc3d4",14);
+    ctx.fillStyle="#33566b";
+    ctx.beginPath(); ctx.moveTo(70,150); ctx.lineTo(170,262); ctx.lineTo(170,298); ctx.lineTo(70,410); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#0a1721"; ctx.fillRect(166,272,10,16);
+    label(120,448,"小さな穴から真空側へ","#7fa8bd",13);
+    /* セル */
+    var cellX=300;
+    ctx.strokeStyle=state.cell? "#2fc4cf":"#41596a"; ctx.lineWidth=3;
+    ctx.setLineDash(state.cell? []:[7,7]);
+    ctx.strokeRect(cellX,170,170,220); ctx.setLineDash([]);
+    label(cellX+85,150,state.cell? "コリジョン／リアクションセル":"セル（なし）",
+          state.cell? "#7fd4dc":"#7fa8bd",14);
+    if(state.cell){
+      for(var i=0;i<16;i++){
+        var gx=cellX+18+seeded(i*13)*134, gy=190+seeded(i*13+1)*180;
+        ctx.fillStyle="rgba(127,212,220,.5)";
+        ctx.beginPath(); ctx.arc(gx+Math.sin(time*2+i)*6,gy,6,0,7); ctx.fill();
+      }
+      label(cellX+85,418,"ガスと衝突／反応","#7fd4dc",13);
+    }
+    /* 四重極ロッド */
+    var qx=600;
+    label(qx+90,150,"四重極（m/z フィルター）","#9fc3d4",14);
+    [[qx,205],[qx+180,205],[qx,355],[qx+180,355]].forEach(function(r){
+      var rg=ctx.createRadialGradient(r[0]-8,r[1]-8,4,r[0],r[1],34);
+      rg.addColorStop(0,"#cfe3ec"); rg.addColorStop(1,"#4a6a7d");
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(r[0],r[1],34,0,7); ctx.fill();
+    });
+    var shownMass=(state.el==="As"&&state.cell)?91:e.target;
+    label(qx+90,448,"通れるのは m/z "+shownMass+" だけ","#ffe9c4",15);
+    /* 干渉イオン */
+    var intfN=Math.round(interferenceLevel()/9);
+    var intfName={Pb:"干渉イオン",Cd:"114Sn⁺ / MoO⁺",As:"40Ar35Cl⁺",Hg:"干渉イオン"}[state.el];
+    for(var j=0;j<intfN;j++){
+      var ph3=(p*1.1+seeded(j*17)*0.5)%1;
+      var ix=lerp(185,905,ease(ph3));
+      var iy=280+Math.sin(ph3*14+j*2.2)*34+(seeded(j)-0.5)*50;
+      if(state.cell && ix>cellX+40 && ix<cellX+170){ iy+= (j%2? 90:-90)*((ix-cellX-40)/130); }
+      ctx.globalAlpha=state.cell&&ix>cellX+120? 0.25:0.95;
+      ctx.fillStyle="#c93a3a"; ctx.beginPath(); ctx.arc(ix,iy,15,0,7); ctx.fill();
+      ctx.strokeStyle="#ffb3b3"; ctx.lineWidth=1.5; ctx.stroke();
+      label(ix,iy,"干渉","#fff",10);
+      ctx.globalAlpha=1;
+    }
+    if(intfN>0) label(480,92,"同じ m/z の干渉："+intfName,"#ff9d9d",15);
+    else label(480,92,"干渉はほとんど残っていない","#9fe8b8",15);
+    /* 主人公 */
+    var ax4=lerp(120,905,ease(clamp01(p*1.05)));
+    var ay4=280+Math.sin(p*16)*20;
+    atom(ax4,ay4,24,e,null,true);
+    arrow(815,280,895,280,"#7fd4dc"); label(880,240,"検出器へ","#7fd4dc",14);
+    label(480,526,state.cell?
+      (state.el==="As"? "酸素と反応して 75As⁺ → 91AsO⁺。ArCl⁺ のいない m/z 91 で測る（マスシフト）"
+                      : "干渉イオンはガスとの衝突でエネルギーを失い、はじかれる")
+      : "干渉イオンも同じ m/z なので、四重極を一緒に通ってしまう","#cfe3ec",15);
+  }
+  else{ /* 検出 */
+    label(480,44,"検出器：イオンを1個ずつ数える","#9fc3d4",16);
+    /* 検出器 */
+    ctx.fillStyle="#33566b"; ctx.fillRect(700,180,120,200);
+    label(760,280,"検出器","#e8f4f9",17);
+    label(760,408,"カウント","#7fa8bd",13);
+    /* 飛んでくるイオン */
+    var nIon=14;
+    for(var i=0;i<nIon;i++){
+      var ph4=(p*1.3+i/nIon)%1;
+      var ix2=lerp(90,700,ease(ph4)), iy2=280+Math.sin(ph4*10+i)*46;
+      var isIntf = i < Math.round(interferenceLevel()/100*nIon);
+      if(isIntf){
+        ctx.fillStyle="#c93a3a"; ctx.beginPath(); ctx.arc(ix2,iy2,13,0,7); ctx.fill();
+        label(ix2,iy2,"干渉","#fff",9);
+      }else{
+        atom(ix2,iy2,15,e,null,true);
+      }
+    }
+    /* カウント表示 */
+    var counts=Math.round(ease(p)*(42000*(1-suppression()/100)*(1+interferenceLevel()/100)));
+    ctx.fillStyle="#0d2b1e"; ctx.fillRect(700,440,190,52);
+    ctx.strokeStyle="#2e7d52"; ctx.lineWidth=2; ctx.strokeRect(700,440,190,52);
+    label(795,466,counts.toLocaleString()+" cps","#5df0a0",20);
+    /* ミニ同位体パターン */
+    label(300,120,e.sym+" 同位体パターン","#cfe3ec",15);
+    var maxI=Math.max.apply(null,e.isotopes.map(function(x){return x[1];}));
+    var bw=Math.min(56,420/e.isotopes.length);
+    e.isotopes.forEach(function(iso,i){
+      var bx=110+i*(bw+12), bh=iso[1]/maxI*190*ease(clamp01(p*1.4));
+      ctx.fillStyle=iso[0]===e.target? e.color : "rgba(159,195,212,.55)";
+      ctx.fillRect(bx,400-bh,bw,bh);
+      label(bx+bw/2,422,iso[0]+e.sym,iso[0]===e.target?"#ffe9c4":"#9fc3d4",13);
+    });
+    ctx.strokeStyle="#5d8aa3"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(90,400); ctx.lineTo(560,400); ctx.stroke();
+    label(480,526,"元素ごとの量が分かり、PDEから換算した限度値と比べられる","#cfe3ec",16);
+  }
+
+  /* 原子目線カメラ：主人公中心にズーム表示の枠と注記 */
+  if(state.camAtom){
+    ctx.strokeStyle="rgba(245,184,60,.85)"; ctx.lineWidth=3;
+    ctx.strokeRect(14,14,W-28,H-28);
+    label(W-130,40,"原子目線カメラ","#f5b83c",14);
+  }
+}
+
+var lastTs=null;
+function frame(ts){
+  if(lastTs===null) lastTs=ts;
+  var dt=(ts-lastTs)/1000; lastTs=ts;
+  if(state.playing){
+    state.t+=dt*state.speed/26; /* 全行程26秒 */
+    if(state.t>=1){ state.t=1; state.playing=false; }
+    sync();
+  }
+  var idx=Math.min(4,Math.floor(state.t*5));
+  var p=clamp01(state.t*5-idx);
+  var scale=cv.width/W;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  if(state.camAtom){
+    /* 中央を拡大して描く簡易ズーム */
+    ctx.translate(W/2,H/2); ctx.scale(1.55,1.55); ctx.translate(-W/2,-H/2);
+  }
+  drawScene(idx,p,ts/1000);
+  requestAnimationFrame(frame);
+}
+resize(); sync(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
