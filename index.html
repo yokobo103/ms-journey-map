@@ -32,7 +32,7 @@
     line-height:1.65;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  main{max-width:1060px;margin:0 auto;padding:28px 20px 40px}
+  main{max-width:1100px;margin:0 auto;padding:28px 20px 40px}
   a{color:inherit;text-decoration:none}
   a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
 
@@ -42,8 +42,8 @@
   .lead{color:var(--sub);font-size:15px;margin:0;max-width:44em}
   .lead b{color:var(--ink)}
 
-  section{margin-top:34px}
-  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
   .step{
     font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
     background:var(--chip-on);color:var(--chip-on-ink);
@@ -79,145 +79,102 @@
   .go{font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap}
   .go::after{content:" →"}
 
-  .guide{margin-top:16px}
-  .board{
-    background:var(--panel);border:1px solid var(--line);border-radius:18px;
-    box-shadow:var(--shadow);padding:16px 18px 14px;
+  .legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+  .legend .lines{display:inline-flex;border-radius:3px;overflow:hidden}
+  .legend .lines i{width:13px;height:5px}
+  .legend .dot{
+    display:inline-block;width:11px;height:11px;border-radius:50%;
+    border:3.5px solid var(--violet);margin-left:14px;vertical-align:-1px;
   }
-  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .choice{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
-  .choice h3{margin:0;font-size:15px;font-weight:900}
-  .choice p{margin:2px 0 9px;font-size:12.5px;color:var(--sub);line-height:1.5}
-  .dest{display:flex;flex-wrap:wrap;gap:6px}
-  .dest a{
-    background:var(--panel);border:1.5px solid var(--line);border-radius:999px;
-    padding:3px 11px;font-size:13px;font-weight:700;line-height:1.5;
-  }
-  .dest a:hover{border-color:var(--cyan);color:var(--cyan)}
-  .matrix{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;font-size:13.5px}
-  .matrix th{
-    text-align:left;color:var(--sub);font-size:12px;font-weight:900;letter-spacing:.04em;
-    padding:6px 8px;border-bottom:2px solid var(--line);
-  }
-  .matrix td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-  .matrix tbody tr{--rc:var(--cyan)}
-  .matrix tbody tr.r2{--rc:var(--amber)}
-  .matrix tbody tr.r3{--rc:var(--rose)}
-  .matrix tbody tr.r4{--rc:var(--green)}
-  .matrix tbody tr.r5{--rc:var(--violet)}
-  .matrix tbody tr.r6{--rc:var(--copper)}
-  .matrix tbody tr.r7{--rc:var(--plum)}
-  .matrix tbody tr:hover{background:var(--panel2)}
-  .route-cell a{display:flex;align-items:center;gap:8px;font-weight:700;padding:2px 0}
-  .route-cell a:hover{color:var(--rc)}
-  .num{
-    flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;
-    background:var(--rc);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;
-  }
-  .matrix .formula{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;color:var(--rc)}
-  .matrix .formula .x{color:var(--sub);font-weight:500}
-  .matrix .axis-cell{color:var(--sub);font-size:13px}
-  .board-foot{
-    display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:12px;
-  }
-  .board-note{margin:0;font-size:13px;color:var(--sub)}
-  .board-note b{color:var(--ink)}
-  .lab-link{
-    flex:0 0 auto;font-size:13px;font-weight:700;color:var(--cyan);
-    border:1.5px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 13px;
-  }
-  .lab-link:hover{border-color:var(--cyan)}
-  .board .aside{margin-top:12px}
 
+  .map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .map-title{font-size:clamp(21px,3.4vw,27px);font-weight:900;margin:0}
+  .map-sub{color:var(--sub);font-size:14px;margin:4px 0 0}
+  .shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .shelf{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .shelf h3{margin:0 0 9px;font-size:13.5px;font-weight:900;color:var(--sub)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    --rc:var(--cyan);
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12.5px;
+    color:var(--rc);border:1.5px solid var(--rc);border-radius:999px;padding:1px 10px;line-height:1.6;
+    background:var(--panel);
+  }
+  .c2{--rc:var(--amber)} .c3{--rc:var(--rose)} .c4{--rc:var(--green)}
+  .c5{--rc:var(--violet)} .c6{--rc:var(--copper)} .c7{--rc:var(--plum)}
+  .combos{margin:14px 0 0;font-size:13.5px;color:var(--sub);line-height:1.8}
+  .combos b{font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .combos .c1{color:var(--cyan)} .combos .c2{color:var(--amber)} .combos .c3{color:var(--rose)}
+  .combos .c4{color:var(--green)} .combos .c5{color:var(--violet)} .combos .c6{color:var(--copper)}
+  .combos .c7{color:var(--plum)}
+
+  .routes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .route{scroll-margin-top:14px}
   #rooms{scroll-margin-top:14px}
-  .route-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:7px}
+  .route-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
   .route-meta .line-name{margin-bottom:0}
   .order-num{
-    flex:0 0 auto;width:23px;height:23px;border-radius:50%;display:inline-grid;place-items:center;
-    background:var(--rc);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:700;
+    flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;
+    background:var(--rc);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;
   }
   .axis{
-    font-size:12.5px;font-weight:700;color:var(--rc);
-    border:1.5px solid var(--rc);border-radius:999px;padding:1px 9px;line-height:1.55;
+    font-size:11.5px;font-weight:700;color:var(--rc);
+    border:1.5px solid var(--rc);border-radius:999px;padding:0 8px;line-height:1.6;
   }
-  .diff{margin:8px 0 0;font-size:13px;color:var(--sub);max-width:52em}
+  .diff{margin:6px 0 0;font-size:12.5px;color:var(--sub);line-height:1.55}
   .diff b{color:var(--rc)}
   .card-foot{
     position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;
-    gap:8px 14px;flex-wrap:wrap;margin-top:16px;border-top:1px dashed var(--line);padding-top:8px;
+    gap:6px 10px;flex-wrap:wrap;margin-top:auto;border-top:1px dashed var(--line);padding-top:6px;
   }
-  .card-foot .aside{flex:1 1 280px;margin-top:0;border-top:0;padding-top:0}
+  .card-foot .aside{flex:1 1 150px;margin-top:0;border-top:0;padding-top:0}
+  .card-foot .aside summary{font-size:12.5px;padding:2px}
   .room-link{
-    flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--cyan);
-    border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 12px;margin-top:2px;
+    flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--cyan);
+    border:1.5px solid var(--line);background:var(--panel2);border-radius:999px;padding:2px 10px;margin-top:2px;
   }
   .room-link:hover{border-color:var(--cyan)}
 
-  @media (max-width:760px){
-    header{margin-bottom:12px}
-    h1{font-size:27px;line-height:1.35}
-    .lead{font-size:14px;line-height:1.55}
-    .guide{margin-top:10px}
-    .guide .sec-head{margin-bottom:10px;gap:8px}
-    .board{padding:12px 13px 10px}
-    .choices{grid-template-columns:1fr;gap:6px}
-    .choice{display:flex;align-items:center;gap:10px;padding:7px 10px}
-    .choice h3{flex:0 0 72px;font-size:13.5px;line-height:1.4}
-    .choice p{display:none}
-    .dest{flex:1}
-    .dest a{font-size:12px;padding:2px 9px}
-    .matrix{font-size:12.5px;margin-top:10px}
-    .matrix th{font-size:11px;padding:4px}
-    .matrix td{padding:4px}
-    .route-cell a{gap:6px}
-    .num{width:19px;height:19px;font-size:11px}
-    .matrix .formula{font-size:11.5px;letter-spacing:-.02em}
-    .matrix .axis-cell{font-size:12px}
-    .board-foot{margin-top:9px;gap:7px 12px}
-    .board-note{font-size:12.5px;line-height:1.55}
-    .board .aside{margin-top:8px}
-    .diff{font-size:12.5px}
-  }
-
-  .route{margin-bottom:16px;--rc:var(--cyan)}
+  .route{--rc:var(--cyan);padding:15px 16px 11px;display:flex;flex-direction:column}
   .route.r2{--rc:var(--amber)}
   .route.r3{--rc:var(--rose)}
   .route.r4{--rc:var(--green)}
   .route.r5{--rc:var(--violet)}
   .route.r6{--rc:var(--copper)}
   .route.r7{--rc:var(--plum)}
-  .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .route-head>div{min-width:0;flex:1}
+  .route-head .go{flex:0 0 auto;margin-top:2px}
   .line-name{
-    display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
-    color:#fff;background:var(--rc);border-radius:6px;padding:1px 10px;margin-bottom:6px;
+    display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12px;
+    color:#fff;background:var(--rc);border-radius:6px;padding:1px 9px;margin-bottom:6px;
   }
-  @media (prefers-color-scheme: dark){ .line-name,.order-num,.num{color:#0d1622} }
-  .route-title{font-size:clamp(19px,3.2vw,25px);font-weight:900;margin:0}
-  .route-sub{color:var(--sub);font-size:14px;margin:3px 0 0}
+  @media (prefers-color-scheme: dark){ .line-name,.order-num{color:#0d1622} }
+  .route-title{font-size:20px;font-weight:900;margin:0;line-height:1.4}
+  .route-sub{color:var(--sub);font-size:13px;margin:2px 0 0;line-height:1.55}
   .track{
     position:relative;display:flex;justify-content:space-between;
-    margin:26px 6px 4px;padding:0;list-style:none;
+    margin:16px 2px 2px;padding:0;list-style:none;
   }
   .track::before{
-    content:"";position:absolute;left:4px;right:4px;top:7px;height:5px;border-radius:3px;
+    content:"";position:absolute;left:4px;right:4px;top:6px;height:4px;border-radius:3px;
     background:var(--rc);
   }
   .st{position:relative;flex:1;text-align:center;padding:0 2px}
   .st::before{
-    content:"";display:block;width:13px;height:13px;margin:0 auto;border-radius:50%;
-    background:var(--panel);border:4px solid var(--rc);position:relative;z-index:1;
+    content:"";display:block;width:11px;height:11px;margin:0 auto;border-radius:50%;
+    background:var(--panel);border:3.5px solid var(--rc);position:relative;z-index:1;
     transition:transform .15s ease;
   }
   .route:has(> .card-link:hover) .st::before{transform:scale(1.25)}
-  .st b{display:block;font-size:13px;font-weight:700;margin-top:8px;line-height:1.4}
-  .st small{display:block;font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:1px}
+  .st b{display:block;font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.35;letter-spacing:-.02em}
+  .st small{display:block;font-size:10.5px;color:var(--sub);line-height:1.4;margin-top:1px}
   .terminus{
-    display:flex;gap:16px;align-items:center;margin-top:18px;
-    background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;
+    display:flex;gap:12px;align-items:center;margin:12px 0 10px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;
   }
-  .terminus svg{flex:0 0 auto}
-  .terminus p{margin:0;font-size:13.5px;color:var(--sub)}
+  .terminus svg{flex:0 0 auto;width:108px;height:auto}
+  .terminus p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.55}
   .terminus p b{color:var(--ink)}
   .term-label{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:var(--rc)}
 
@@ -238,13 +195,21 @@
 
   @media (max-width:760px){
     main{padding:20px 14px 32px}
+    section{margin-top:26px}
+    .shelves{grid-template-columns:1fr;gap:10px}
     .rooms{grid-template-columns:1fr}
-    .track{flex-direction:column;gap:14px;margin:18px 0 2px 8px}
-    .track::before{left:7px;right:auto;top:6px;bottom:6px;width:5px;height:auto}
-    .st{text-align:left;display:flex;align-items:flex-start;gap:14px;padding:0}
-    .st::before{margin:1px 0 0;flex:0 0 auto}
-    .st b{margin-top:0}
-    .terminus{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+  @media (max-width:700px){
+    .routes{grid-template-columns:1fr;gap:12px}
+    .route{padding:13px 14px 10px}
+    .route-title{font-size:18.5px}
+    .track{margin:14px 0 2px}
+    .st{padding:0 1px}
+    .st b{font-size:11px}
+    .st small{font-size:10px;line-height:1.35}
+    .terminus{gap:10px;padding:8px 10px}
+    .terminus svg{width:92px}
+    .terminus p{font-size:12px}
   }
   @media (prefers-reduced-motion:reduce){
     .card,.st::before{transition:none}
@@ -256,62 +221,50 @@
 <main>
   <header>
     <h1>旅マップ<span class="q">｜〇〇MSって結局なんなん？</span></h1>
-    <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。下の案内板で路線を選んで乗って、気になった装置は原理の部屋でどうぞ。</p>
+    <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
+    <p class="legend" aria-hidden="true">
+      <span class="lines"><i style="background:var(--cyan)"></i><i style="background:var(--amber)"></i><i style="background:var(--rose)"></i><i style="background:var(--green)"></i><i style="background:var(--violet)"></i><i style="background:var(--copper)"></i><i style="background:var(--plum)"></i></span>
+      7つの路線
+      <span class="dot"></span>原理の部屋
+    </p>
   </header>
 
-  <section class="guide" aria-labelledby="h-guide">
+  <section aria-labelledby="h-map">
     <div class="sec-head">
-      <span class="step">案内板</span>
-      <h2 id="h-guide">まず、ここから</h2>
-      <p class="sec-note">入口の選び方と、7路線の位置関係</p>
+      <span class="step">1 地図</span>
+      <h2 id="h-map">全体像を見る</h2>
+      <p class="sec-note">MSは「分離 × イオン化 × 質量分離」の組み合わせでできている</p>
     </div>
-    <div class="board">
-      <div class="choices">
-        <div class="choice">
-          <h3>初めて</h3>
-          <p>絵が分かりやすい2路線から</p>
-          <div class="dest">
-            <a href="#route-arseno">アルセノベタイン</a>
-            <a href="#route-caffeine">カフェイン</a>
+    <div class="card">
+      <a class="card-link" href="mstutehe-wojian-teru/" aria-label="組み合わせ実験室「MSって何を見てる？」へ"></a>
+      <div class="map-head">
+        <div>
+          <p class="map-title">MSって何を見てる？</p>
+          <p class="map-sub">組み合わせ実験室 — 3つの棚から自由に組み合わせて、成立する組み合わせと、成立しない理由を触って確かめる。</p>
+        </div>
+        <span class="go">実験室へ</span>
+      </div>
+      <div class="shelves">
+        <div class="shelf">
+          <h3>分離する</h3>
+          <div class="chips">
+            <span class="chip">LC</span><span class="chip c2">GC</span><span class="chip c3">LC</span><span class="chip c4">なし</span><span class="chip c5">LC</span><span class="chip c6">なし</span><span class="chip c7">CE</span>
           </div>
         </div>
-        <div class="choice">
-          <h3>実務に近い</h3>
-          <p>測る理由がはっきりした3路線</p>
-          <div class="dest">
-            <a href="#route-metabolite">代謝物</a>
-            <a href="#route-elemental">元素不純物</a>
-            <a href="#route-twins">双子</a>
+        <div class="shelf">
+          <h3>イオン化する（壊し方の軸）</h3>
+          <div class="chips">
+            <span class="chip">ICP</span><span class="chip c2">EI</span><span class="chip c3">ESI</span><span class="chip c4">MALDI</span><span class="chip c5">ESI</span><span class="chip c6">ICP</span><span class="chip c7">ESI</span>
           </div>
         </div>
-        <div class="choice">
-          <h3>装置の原理</h3>
-          <p>駅そのものを単体で触る</p>
-          <div class="dest">
-            <a href="#rooms">原理の部屋</a>
-            <a href="mstutehe-wojian-teru/">組み合わせ実験室</a>
+        <div class="shelf">
+          <h3>質量で分ける</h3>
+          <div class="chips">
+            <span class="chip">四重極</span><span class="chip c2">四重極</span><span class="chip c3">四重極×2</span><span class="chip c4">TOF</span><span class="chip c5">Orbitrap</span><span class="chip c6">四重極</span><span class="chip c7">MS</span>
           </div>
         </div>
       </div>
-      <table class="matrix" aria-label="7路線の位置関係（おすすめ順）">
-        <colgroup><col style="width:31%"><col style="width:41%"><col style="width:28%"></colgroup>
-        <thead>
-          <tr><th scope="col">路線（おすすめ順）</th><th scope="col">組み合わせ（分離×イオン化×質量分離）</th><th scope="col">何を分けるか</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="route-cell"><a href="#route-arseno"><span class="num">1</span>アルセノベタイン</a></td><td class="formula">LC <span class="x">×</span> ICP <span class="x">×</span> 四重極</td><td class="axis-cell">形態</td></tr>
-          <tr class="r2"><td class="route-cell"><a href="#route-caffeine"><span class="num">2</span>カフェイン</a></td><td class="formula">GC <span class="x">×</span> EI <span class="x">×</span> 四重極</td><td class="axis-cell">揮発性</td></tr>
-          <tr class="r3"><td class="route-cell"><a href="#route-metabolite"><span class="num">3</span>代謝物</a></td><td class="formula">LC <span class="x">×</span> ESI <span class="x">×</span> 四重極×2</td><td class="axis-cell">二重の鍵</td></tr>
-          <tr class="r4"><td class="route-cell"><a href="#route-protein"><span class="num">4</span>タンパク質</a></td><td class="formula">なし <span class="x">×</span> MALDI <span class="x">×</span> TOF</td><td class="axis-cell">到着時刻</td></tr>
-          <tr class="r5"><td class="route-cell"><a href="#route-twins"><span class="num">5</span>双子</a></td><td class="formula">LC <span class="x">×</span> ESI <span class="x">×</span> Orbitrap</td><td class="axis-cell">精密質量</td></tr>
-          <tr class="r6"><td class="route-cell"><a href="#route-elemental"><span class="num">6</span>元素不純物</a></td><td class="formula">なし <span class="x">×</span> ICP <span class="x">×</span> 四重極</td><td class="axis-cell">元素だけ</td></tr>
-          <tr class="r7"><td class="route-cell"><a href="#route-glycan"><span class="num">7</span>糖鎖</a></td><td class="formula">CE <span class="x">×</span> ESI <span class="x">×</span> MS</td><td class="axis-cell">電荷と形</td></tr>
-        </tbody>
-      </table>
-      <div class="board-foot">
-        <p class="board-note"><b>1→7がおすすめ順路。</b>気になる路線から乗っても大丈夫。壊し方が違うと、終点で見えるものも変わります。</p>
-        <a class="lab-link" href="mstutehe-wojian-teru/">組み合わせ実験室「MSって何を見てる？」へ →</a>
-      </div>
+      <p class="combos">乗れるのは <b class="c1">LC × ICP × 四重極</b>、<b class="c2">GC × EI × 四重極</b>、<b class="c3">LC × ESI × 四重極×2</b>、<b class="c4">なし × MALDI × TOF</b>、<b class="c5">LC × ESI × Orbitrap</b>、<b class="c6">なし × ICP × 四重極</b>、<b class="c7">CE × ESI × MS</b> の7路線。壊し方が違うと、終点で見えるものも変わります。</p>
       <details class="aside">
         <summary>こぼれ話</summary>
         <p>分離・イオン化・質量分離は部品の組み合わせ。同じMSでも、壊し方が違えば見えるものが変わる。</p>
@@ -323,8 +276,9 @@
     <div class="sec-head">
       <span class="step">2 旅</span>
       <h2 id="h-routes">路線に乗る</h2>
-      <p class="sec-note">番号順がおすすめ順路。「何を分けるか」で見比べながら、1個の分子目線で入口から終点まで</p>
+      <p class="sec-note">1個の分子目線で、入口から終点まで。番号順がおすすめ順路</p>
     </div>
+    <div class="routes">
 
     <div class="card route" id="route-arseno">
       <a class="card-link" href="arusenobetainnolv/" aria-label="アルセノベタインの旅（LC-ICP-MS線）に乗車する"></a>
@@ -332,8 +286,8 @@
         <div>
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路1番目">1</span><span class="line-name">LC-ICP-MS 線</span><span class="axis">形態を分ける</span></span>
           <p class="route-title">アルセノベタインの旅</p>
-          <p class="route-sub">魚介に含まれるヒ素化合物。プラズマで原子まで分解されてしまう旅。</p>
-          <p class="diff"><b>他の旅との違い：</b>元素不純物の旅と違い、形態ごとに分けてから原子にする。</p>
+          <p class="route-sub">魚介に含まれるヒ素化合物。プラズマで原子まで分解される旅。</p>
+          <p class="diff"><b>違い：</b>元素不純物と違い、形態ごとに分けてから原子にする。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -341,7 +295,7 @@
         <li class="st"><span><b>LCカラム</b><small>形態ごとに分かれる</small></span></li>
         <li class="st"><span><b>ネブライザー</b><small>霧になる</small></span></li>
         <li class="st"><span><b>プラズマ</b><small>原子まで分解</small></span></li>
-        <li class="st"><span><b>サンプリングコーン</b><small>真空へ吸い込まれる</small></span></li>
+        <li class="st"><span><b>サンプリング<wbr>コーン</b><small>真空へ吸い込まれる</small></span></li>
         <li class="st"><span><b>四重極</b><small>m/z 75だけ通過</small></span></li>
       </ol>
       <div class="terminus">
@@ -359,7 +313,7 @@
           <summary>こぼれ話</summary>
           <p>アルセノベタインは魚介類に多いヒ素化合物で、毒性の高い無機ヒ素とは別物。「ヒ素が多い」だけでは危険かどうか分からないので、形態ごとに分けて測る（スペシエーション）のがこの路線の仕事。</p>
         </details>
-        <a class="room-link" href="icptutehe-wojian-teru/" aria-label="アルセノベタインの旅に関連する原理の部屋、ICPって何を見てる？へ">原理の部屋：ICPって何を見てる？ →</a>
+        <a class="room-link" href="icptutehe-wojian-teru/" aria-label="アルセノベタインの旅に関連する原理の部屋、ICPって何を見てる？へ">原理：ICP →</a>
       </div>
     </div>
 
@@ -370,7 +324,7 @@
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路2番目">2</span><span class="line-name">GC-EI-MS 線</span><span class="axis">揮発性で分ける</span></span>
           <p class="route-title">カフェインの旅</p>
           <p class="route-sub">注入口で気化し、電子ビームで砕かれる旅。砕け方が名刺になる。</p>
-          <p class="diff"><b>他の旅との違い：</b>ESIの旅と違い、電子ビームで砕いたかけら自体が名刺になる。</p>
+          <p class="diff"><b>違い：</b>ESIと違い、砕いたかけら自体が名刺になる。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -399,7 +353,7 @@
           <summary>こぼれ話</summary>
           <p>GC-EI-MSは残留溶媒や揮発性成分の同定で活躍。EIのフラグメントパターンはライブラリ検索できる「指紋」で、未知物質の当たり付けに強い。</p>
         </details>
-        <a class="room-link" href="si-zhong-ji-mstutehe-wojian-teru/" aria-label="カフェインの旅に関連する原理の部屋、四重極MSって何を見てる？へ">原理の部屋：四重極MSって何を見てる？ →</a>
+        <a class="room-link" href="si-zhong-ji-mstutehe-wojian-teru/" aria-label="カフェインの旅に関連する原理の部屋、四重極MSって何を見てる？へ">原理：四重極MS →</a>
       </div>
     </div>
 
@@ -409,8 +363,8 @@
         <div>
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路3番目">3</span><span class="line-name">LC-ESI-MS/MS 線</span><span class="axis">二重の鍵で選ぶ</span></span>
           <p class="route-title">代謝物の旅</p>
-          <p class="route-sub">体の中で生まれた代謝物に乗る旅。親薬物とマトリックスが同居する中を、選んで砕いて、もう一度選ぶ。</p>
-          <p class="diff"><b>他の旅との違い：</b>双子の旅と違い、精密さではなく「選んで砕いて、もう一度選ぶ」二重の鍵で絞る。</p>
+          <p class="route-sub">親薬物とマトリックス同居の中を、選んで砕いて、もう一度選ぶ。</p>
+          <p class="diff"><b>違い：</b>双子と違い、精密さではなく二重の鍵で絞る。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -418,7 +372,7 @@
         <li class="st"><span><b>LCカラム</b><small>代謝物は親薬物より早く出る</small></span></li>
         <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
         <li class="st"><span><b>Q1</b><small>代謝物のイオンを選ぶ</small></span></li>
-        <li class="st"><span><b>コリジョンセル</b><small>ここで砕く</small></span></li>
+        <li class="st"><span><b>コリジョン<wbr>セル</b><small>ここで砕く</small></span></li>
         <li class="st"><span><b>Q3</b><small>そのかけらを選ぶ</small></span></li>
         <li class="st"><span><b>検出器</b><small>この代謝物だけ数える</small></span></li>
       </ol>
@@ -437,7 +391,7 @@
           <summary>こぼれ話</summary>
           <p>代謝物を測ると、体がどれだけ薬に曝されたか、代謝の速さにどれだけ個人差があるかが見えてくる。注意点は抱合体がイオン源で親薬物に戻ってしまう紛れ込み（in-source conversion）で、だからこそLCで先に時間を分けておく。</p>
         </details>
-        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="代謝物の旅に関連する原理の部屋、測り方って何を見てる？（MRM）へ">原理の部屋：測り方って何を見てる？（MRM） →</a>
+        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="代謝物の旅に関連する原理の部屋、測り方って何を見てる？（MRM）へ">原理：測り方（MRM） →</a>
       </div>
     </div>
 
@@ -448,7 +402,7 @@
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路4番目">4</span><span class="line-name">MALDI-TOF 線</span><span class="axis">到着時刻で分ける</span></span>
           <p class="route-title">タンパク質の旅</p>
           <p class="route-sub">大きな分子をそのまま飛ばし、飛行時間で量る旅。</p>
-          <p class="diff"><b>他の旅との違い：</b>四重極の旅と違い、門で選ばず、到着時刻そのものが質量になる。</p>
+          <p class="diff"><b>違い：</b>四重極と違い、門で選ばず到着時刻が質量になる。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -476,7 +430,7 @@
           <summary>こぼれ話</summary>
           <p>微生物のコロニーをそのまま測って指紋照合する同定法として、臨床検査に入っている。マトリックスがレーザーを身代わりに吸うから、大きな分子が壊れずに飛べる。</p>
         </details>
-        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="タンパク質の旅に関連する原理の部屋、測り方って何を見てる？（TOF）へ">原理の部屋：測り方って何を見てる？（TOF） →</a>
+        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="タンパク質の旅に関連する原理の部屋、測り方って何を見てる？（TOF）へ">原理：測り方（TOF） →</a>
       </div>
     </div>
 
@@ -486,8 +440,8 @@
         <div>
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路5番目">5</span><span class="line-name">LC-ESI-Orbitrap 線</span><span class="axis">精密質量で分ける</span></span>
           <p class="route-title">双子の旅</p>
-          <p class="route-sub">名目質量は同じで、精密質量だけわずかに違う2つの物質が一緒に旅する。最後に「1本に見えたピークが実は2本」と分かる。</p>
-          <p class="diff"><b>他の旅との違い：</b>代謝物の旅と違い、砕かずに振動数のわずかな差で2人を聞き分ける。</p>
+          <p class="route-sub">名目質量は同じで精密質量だけ違う2物質。「実は2本」と分かる旅。</p>
+          <p class="diff"><b>違い：</b>代謝物と違い、砕かず振動数の差で聞き分ける。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -513,7 +467,7 @@
           <summary>こぼれ話</summary>
           <p>精密質量が分かると、元素組成の候補が一気に絞れる。分解能が足りないとピークが太くなり、質量もどちらの組成にも合わない値になる——それが「何か混じってる」のサイン。</p>
         </details>
-        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="双子の旅に関連する原理の部屋、測り方って何を見てる？（Orbitrap）へ">原理の部屋：測り方って何を見てる？（Orbitrap） →</a>
+        <a class="room-link" href="ce-rifang-tutehe-wojian-teru/" aria-label="双子の旅に関連する原理の部屋、測り方って何を見てる？（Orbitrap）へ">原理：測り方（Orbitrap） →</a>
       </div>
     </div>
 
@@ -523,8 +477,8 @@
         <div>
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路6番目">6</span><span class="line-name">ICP-MS 線｜ICH Q3D</span><span class="axis">元素だけ見る</span></span>
           <p class="route-title">元素不純物の旅</p>
-          <p class="route-sub">鉛などの元素不純物1個に乗る旅。分離はなしで、元素の総量を限度値と比べる。</p>
-          <p class="diff"><b>他の旅との違い：</b>アルセノベタインの旅と違い、形態は分からない。元素の総量だけを見る。</p>
+          <p class="route-sub">鉛などの元素不純物1個に乗る旅。分離なしで総量を限度値と比べる。</p>
+          <p class="diff"><b>違い：</b>アルセノベタインと違い、形態は分からず総量だけ。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
@@ -551,7 +505,7 @@
           <summary>こぼれ話</summary>
           <p>限度値は1日摂取量（PDE）から換算される。形態は分からないので、毒性の高い無機ヒ素のように形態が問題になるものは、別途スペシエーションで測る。</p>
         </details>
-        <a class="room-link" href="75-91-masusihutonoli-ji/" aria-label="元素不純物の旅に関連する原理の部屋、75→91 マスシフトの裏技へ">原理の部屋：75→91 マスシフトの裏技 →</a>
+        <a class="room-link" href="75-91-masusihutonoli-ji/" aria-label="元素不純物の旅に関連する原理の部屋、75→91 マスシフトの裏技へ">原理：75→91 →</a>
       </div>
     </div>
 
@@ -562,13 +516,13 @@
           <span class="route-meta"><span class="order-num" aria-label="おすすめ順路7番目">7</span><span class="line-name">CE-ESI-MS 線</span><span class="axis">電荷と形で分ける</span></span>
           <p class="route-title">糖鎖の旅</p>
           <p class="route-sub">抗体から切り出された糖鎖に乗る旅。細いキャピラリーの中で、電荷と形で泳ぎ分ける。</p>
-          <p class="diff"><b>他の旅との違い：</b>LCの旅と違い、カラムではなく電場の中で電荷と形で泳ぎ分ける。</p>
+          <p class="diff"><b>違い：</b>LCと違い、カラムではなく電場で泳ぎ分ける。</p>
         </div>
         <span class="go">乗車する</span>
       </div>
       <ol class="track">
         <li class="st"><span><b>試料調製</b><small>抗体から切り出す</small></span></li>
-        <li class="st"><span><b>キャピラリー入口</b><small>細い管へ入る</small></span></li>
+        <li class="st"><span><b>キャピラリー<wbr>入口</b><small>細い管へ入る</small></span></li>
         <li class="st"><span><b>CE分離</b><small>電場で泳ぎ分ける</small></span></li>
         <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
         <li class="st"><span><b>MS</b><small>質量で確かめる</small></span></li>
@@ -587,8 +541,9 @@
           <summary>こぼれ話</summary>
           <p>糖鎖プロファイルはバイオ医薬品の品質特性のひとつ。同じ組成で枝の付き方が違う異性体は、質量だけでは区別できない——だから電荷と形で分けるCEの出番になる。</p>
         </details>
-        <a class="room-link" href="mstutehe-wojian-teru/" aria-label="糖鎖の旅の組み合わせ、CE×ESI×MSの位置を組み合わせ実験室で見る">組み合わせ実験室で位置を見る →</a>
+        <a class="room-link" href="mstutehe-wojian-teru/" aria-label="糖鎖の旅の組み合わせ、CE×ESI×MSの位置を組み合わせ実験室で見る">組み合わせ実験室 →</a>
       </div>
+    </div>
     </div>
   </section>
 
