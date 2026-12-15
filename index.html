@@ -58,11 +58,29 @@
   .sec-note{color:var(--sub);font-size:13.5px;margin:0}
 
   .card{
-    display:block;background:var(--panel);border:1px solid var(--line);
+    position:relative;display:block;background:var(--panel);border:1px solid var(--line);
     border-radius:18px;box-shadow:var(--shadow);padding:20px 22px;
     transition:transform .18s ease,border-color .18s ease;
   }
-  a.card:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  .card:has(> .card-link:hover){transform:translateY(-2px);border-color:var(--cyan)}
+  .card-link{position:absolute;inset:0;border-radius:inherit;z-index:1}
+  .card-link:focus-visible{outline-offset:-3px}
+  .aside{
+    position:relative;z-index:2;margin-top:16px;
+    border-top:1px dashed var(--line);padding-top:8px;
+  }
+  .aside summary{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;
+    font-size:13px;font-weight:700;color:var(--sub);padding:4px 2px;border-radius:6px;
+  }
+  .aside summary::-webkit-details-marker{display:none}
+  .aside summary::before{
+    content:"+";font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--cyan);
+  }
+  .aside[open] summary::before{content:"−"}
+  .aside summary:hover{color:var(--ink)}
+  .aside summary:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .aside p{margin:4px 0 2px;font-size:13.5px;color:var(--sub);max-width:46em}
   .go{font-size:13px;font-weight:700;color:var(--cyan);white-space:nowrap}
   .go::after{content:" →"}
 
@@ -79,13 +97,16 @@
   }
   .chip.r1{border-color:var(--cyan);color:var(--cyan)}
   .chip.r2{border-color:var(--amber);color:var(--amber)}
+  .chip.r3{border-color:var(--rose);color:var(--rose)}
   .chip.dim{opacity:.45}
   .map-foot{margin-top:14px;font-size:13.5px;color:var(--sub)}
   .map-foot .k1{color:var(--cyan);font-weight:700}
   .map-foot .k2{color:var(--amber);font-weight:700}
+  .map-foot .k3{color:var(--rose);font-weight:700}
 
   .route{margin-bottom:16px;--rc:var(--cyan)}
   .route.r2{--rc:var(--amber)}
+  .route.r3{--rc:var(--rose)}
   .route-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
   .line-name{
     display:inline-block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;
@@ -108,7 +129,7 @@
     background:var(--panel);border:4px solid var(--rc);position:relative;z-index:1;
     transition:transform .15s ease;
   }
-  a.route:hover .st::before{transform:scale(1.25)}
+  .route:has(> .card-link:hover) .st::before{transform:scale(1.25)}
   .st b{display:block;font-size:13px;font-weight:700;margin-top:8px;line-height:1.4}
   .st small{display:block;font-size:11.5px;color:var(--sub);line-height:1.45;margin-top:1px}
   .terminus{
@@ -136,6 +157,7 @@
   .room p{margin:0 0 10px;font-size:13.5px;color:var(--sub)}
 
   .source{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .source .aside{flex:1 0 100%;margin-top:2px}
   .source h3{margin:0;font-size:18px;font-weight:900}
   .source p{margin:3px 0 0;font-size:13.5px;color:var(--sub)}
 
@@ -157,7 +179,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     .card,.st::before{transition:none}
-    a.card:hover{transform:none}
+    .card:has(> .card-link:hover){transform:none}
   }
 </style>
 </head>
@@ -179,7 +201,8 @@
       <h2 id="h-map">全体像を見る</h2>
       <p class="sec-note">MSは「分離 × イオン化 × 質量分離」の組み合わせでできている</p>
     </div>
-    <a class="card" href="mstutehe-wojian-teru/">
+    <div class="card">
+      <a class="card-link" href="mstutehe-wojian-teru/" aria-label="MSって何を見てる？（組み合わせ実験室）へ"></a>
       <div class="map-top">
         <div>
           <p class="map-title">MSって何を見てる？</p>
@@ -191,25 +214,29 @@
         <div class="shelf">
           <h3>分離する</h3>
           <div class="chips">
-            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip dim">なし</span>
+            <span class="chip r1">LC</span><span class="chip r2">GC</span><span class="chip r3">LC</span><span class="chip dim">なし</span>
           </div>
         </div>
         <div class="shelf">
           <h3>イオン化する（壊し方の軸）</h3>
           <div class="chips">
             <span class="chip r1">ICP</span><span class="chip r2">EI</span>
-            <span class="chip dim">ESI</span><span class="chip dim">MALDI</span>
+            <span class="chip r3">ESI</span><span class="chip dim">MALDI</span>
           </div>
         </div>
         <div class="shelf">
           <h3>質量で分ける</h3>
           <div class="chips">
-            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip dim">TOF</span>
+            <span class="chip r1">四重極</span><span class="chip r2">四重極</span><span class="chip r3">四重極×2</span><span class="chip dim">TOF</span>
           </div>
         </div>
       </div>
-      <p class="map-foot">いま乗れるのは <span class="k1">LC × ICP × 四重極</span> と <span class="k2">GC × EI × 四重極</span> の2路線。壊し方が違うと、終点で見えるものも変わります。</p>
-    </a>
+      <p class="map-foot">いま乗れるのは <span class="k1">LC × ICP × 四重極</span>、<span class="k2">GC × EI × 四重極</span>、<span class="k3">LC × ESI × 四重極×2</span> の3路線。壊し方が違うと、終点で見えるものも変わります。</p>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>分離・イオン化・質量分離は部品の組み合わせ。同じMSでも、壊し方が違えば見えるものが変わる。</p>
+      </details>
+    </div>
   </section>
 
   <section aria-labelledby="h-routes">
@@ -219,7 +246,8 @@
       <p class="sec-note">1個の分子目線で、入口から終点まで</p>
     </div>
 
-    <a class="card route" href="arusenobetainnolv/">
+    <div class="card route">
+      <a class="card-link" href="arusenobetainnolv/" aria-label="アルセノベタインの旅（LC-ICP-MS線）に乗車する"></a>
       <div class="route-head">
         <div>
           <span class="line-name">LC-ICP-MS 線</span>
@@ -245,9 +273,14 @@
         <p><span class="term-label">終点で見えるもの</span><br>
         <b>m/z 75 クロマトグラム。</b>分子の姿はプラズマで消えるので、同定は保持時間、定量はピーク面積で。</p>
       </div>
-    </a>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>アルセノベタインは魚介類に多いヒ素化合物で、毒性の高い無機ヒ素とは別物。「ヒ素が多い」だけでは危険かどうか分からないので、形態ごとに分けて測る（スペシエーション）のがこの路線の仕事。</p>
+      </details>
+    </div>
 
-    <a class="card route r2" href="kahueinnolv/">
+    <div class="card route r2">
+      <a class="card-link" href="kahueinnolv/" aria-label="カフェインの旅（GC-EI-MS線）に乗車する"></a>
       <div class="route-head">
         <div>
           <span class="line-name">GC-EI-MS 線</span>
@@ -276,24 +309,44 @@
         <p><span class="term-label">終点で見えるもの</span><br>
         <b>マススペクトルの指紋。</b>分子イオン m/z 194 とフラグメントの並びで、カフェインだと分かる。</p>
       </div>
-    </a>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>GC-EI-MSは残留溶媒や揮発性成分の同定で活躍。EIのフラグメントパターンはライブラリ検索できる「指紋」で、未知物質の当たり付けに強い。</p>
+      </details>
+    </div>
 
-    <div class="card route closed" aria-label="未開通路線">
+    <div class="card route r3">
+      <a class="card-link" href="yao-wu-nolv/" aria-label="薬物の旅（LC-ESI-MS/MS線）に乗車する"></a>
       <div class="route-head">
         <div>
           <span class="line-name">LC-ESI-MS/MS 線</span>
           <p class="route-title">薬物の旅</p>
           <p class="route-sub">分子を壊さずイオン化し、選んで砕いて、もう一度選ぶ。血中薬物濃度の定量へ。</p>
         </div>
-        <span class="badge-closed">未開通</span>
+        <span class="go">乗車する</span>
       </div>
       <ol class="track">
-        <li class="st"><span><b>LCカラム</b></span></li>
+        <li class="st"><span><b>LCカラム</b><small>マトリックスから分かれる</small></span></li>
         <li class="st"><span><b>ESI</b><small>壊さずイオン化</small></span></li>
         <li class="st"><span><b>Q1</b><small>親イオンを選ぶ</small></span></li>
-        <li class="st"><span><b>衝突セル</b><small>ここで砕く</small></span></li>
+        <li class="st"><span><b>コリジョンセル</b><small>ここで砕く</small></span></li>
         <li class="st"><span><b>Q3</b><small>子イオンを選ぶ</small></span></li>
+        <li class="st"><span><b>検出器</b><small>この薬だけ数える</small></span></li>
       </ol>
+      <div class="terminus">
+        <svg width="132" height="56" viewBox="0 0 132 56" role="img" aria-label="MRMクロマトグラムの模式図">
+          <line x1="6" y1="50" x2="128" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <path d="M6 50 L52 50 Q62 50 66 26 Q70 8 74 26 Q78 50 88 50 L128 50"
+                fill="none" stroke="var(--rose)" stroke-width="2.5"/>
+          <text x="70" y="10" text-anchor="middle" font-size="10" fill="var(--sub)" font-family="IBM Plex Mono,monospace">MRM</text>
+        </svg>
+        <p><span class="term-label">終点で見えるもの</span><br>
+        <b>MRMクロマトグラムのピーク。</b>複雑な試料の中から、この薬だけの信号が1本のピークとして立つ。</p>
+      </div>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>血中薬物濃度や残留農薬など、複雑な試料の中の微量成分を狙い撃ちするのがMRMの仕事。Q1とQ3の二重の鍵で、邪魔者を二度振り落とす。</p>
+      </details>
     </div>
 
     <div class="card route closed" aria-label="未開通路線">
@@ -321,7 +374,8 @@
       <p class="sec-note">旅の途中で気になった駅を、単体でじっくり</p>
     </div>
     <div class="rooms">
-      <a class="card room" href="si-zhong-ji-mstutehe-wojian-teru/">
+      <div class="card room">
+        <a class="card-link" href="si-zhong-ji-mstutehe-wojian-teru/" aria-label="四重極MSって何を見てる？の部屋へ"></a>
         <div class="motif">
           <svg width="86" height="54" viewBox="0 0 86 54" role="img" aria-label="四重極の模式図">
             <g fill="var(--violet)">
@@ -334,8 +388,13 @@
         <h3>四重極MSって何を見てる？</h3>
         <p>4本のロッドの間でイオンが踊り、特定の m/z だけが安定軌道で通り抜ける。</p>
         <span class="go">部屋へ</span>
-      </a>
-      <a class="card room" href="icptutehe-wojian-teru/">
+        <details class="aside">
+          <summary>こぼれ話</summary>
+          <p>通れるm/zを高速で切り替える「門番」。スキャンは順番待ちではなく、流れ続けるイオンの中から今の条件に合うものだけが抜ける。</p>
+        </details>
+      </div>
+      <div class="card room">
+        <a class="card-link" href="icptutehe-wojian-teru/" aria-label="ICPって何を見てる？の部屋へ"></a>
         <div class="motif">
           <svg width="86" height="54" viewBox="0 0 86 54" role="img" aria-label="プラズマの模式図">
             <path d="M18 46 Q30 14 46 8 Q44 24 54 30 Q66 38 68 46 Z" fill="var(--amber)" opacity=".85"/>
@@ -346,8 +405,13 @@
         <h3>ICPって何を見てる？</h3>
         <p>霧 → 原子 → イオン。石英トーチとRFコイルの中で起きていること。</p>
         <span class="go">部屋へ</span>
-      </a>
-      <a class="card room" href="75-91-masusihutonoli-ji/">
+        <details class="aside">
+          <summary>こぼれ話</summary>
+          <p>6000〜10000 Kのプラズマで試料を原子まで分解する。分子の形は消える代わりに、元素の量だけが正確に見える。</p>
+        </details>
+      </div>
+      <div class="card room">
+        <a class="card-link" href="75-91-masusihutonoli-ji/" aria-label="75→91 マスシフトの裏技の部屋へ"></a>
         <div class="motif">
           <svg width="110" height="54" viewBox="0 0 110 54" role="img" aria-label="m/z 75から91へのマスシフトの模式図">
             <text x="6" y="34" font-size="19" font-weight="700" fill="var(--rose)" font-family="IBM Plex Mono,monospace">75</text>
@@ -360,7 +424,11 @@
         <h3>75→91 マスシフトの裏技</h3>
         <p>As⁺ を酸素と反応させて、ArCl⁺ の邪魔から逃げる。ICP-MS/MSの小技。</p>
         <span class="go">部屋へ</span>
-      </a>
+        <details class="aside">
+          <summary>こぼれ話</summary>
+          <p>m/z 75はArCl⁺と重なってヒ素が見えにくい。酸素と反応させて91へ移すと、邪魔者がついて来られない。</p>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -369,13 +437,18 @@
       <span class="step">源流</span>
       <h2 id="h-source">旅の始まり</h2>
     </div>
-    <a class="card source" href="https://yokobo103.github.io/hplc-journey/" target="_blank" rel="noopener">
+    <div class="card source">
+      <a class="card-link" href="https://yokobo103.github.io/hplc-journey/" target="_blank" rel="noopener" aria-label="分子の旅（公開ページ）へ"></a>
       <div>
         <h3>分子の旅｜シミュレーションで感じるクロマトグラフィー</h3>
         <p>MSではないけれど、源流はここ。カラムの中で分子が分かれていく様子を、分子目線で。</p>
       </div>
       <span class="go">公開ページへ</span>
-    </a>
+      <details class="aside">
+        <summary>こぼれ話</summary>
+        <p>HPLCで分子がカラムを旅する様子。MSシリーズの前に、まず「分かれる」とは何か。</p>
+      </details>
+    </div>
   </section>
 
   <footer>
