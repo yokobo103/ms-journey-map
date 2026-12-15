@@ -49,8 +49,20 @@
   #stage{ display:block; width:100%; height:min(54vh,520px); min-height:330px; touch-action:none; }
   @media (max-width:860px){ #stage{ height:44vh; min-height:300px; } }
   .gatehud{ position:absolute; top:10px; left:12px; color:#e8eef6; font-size:12.5px; pointer-events:none;
-    background:rgba(10,16,26,.62); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:6px 11px; }
-  .gatehud b{ font-size:19px; font-variant-numeric:tabular-nums; color:#ffc46b; }
+    background:rgba(10,16,26,.66); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:8px 14px 26px;
+    min-width:216px; }
+  .gatehud .gatelabel{ font-size:12px; color:rgba(232,238,246,.75); letter-spacing:.04em; }
+  .gatehud .gateval{ font-size:15px; line-height:1.25; white-space:nowrap; }
+  .gatehud .gateval b{ font-size:33px; font-variant-numeric:tabular-nums; color:#dbe7f5; letter-spacing:.01em; }
+  .gatehud.aligned .gateval b{ color:#ffc46b; }
+  .gatehud .gatesub{ font-size:12px; color:rgba(232,238,246,.75); }
+  .sweepbar{ position:relative; height:6px; border-radius:3px; background:rgba(255,255,255,.16); margin-top:9px; }
+  .sweepbar .tick{ position:absolute; top:50%; width:8px; height:8px; border-radius:50%;
+    transform:translate(-50%,-50%); border:1px solid rgba(10,16,26,.7); }
+  .sweepbar .marker{ position:absolute; top:50%; width:3px; height:17px; border-radius:2px;
+    background:#ffc46b; transform:translate(-50%,-50%); box-shadow:0 0 7px rgba(255,196,107,.85); }
+  .sweepbar .ends{ position:absolute; top:9px; font-size:10.5px; color:rgba(232,238,246,.6);
+    font-variant-numeric:tabular-nums; }
   .draghint{ position:absolute; right:12px; bottom:9px; color:rgba(232,238,246,.55); font-size:11px; pointer-events:none; }
 
   .controls{ margin-top:12px; }
@@ -118,10 +130,16 @@
         <div class="ctlrow" id="ctlRow"></div>
         <p class="ctlnote" id="ctlNote"></p>
         <div class="ctlrow" style="margin-top:10px">
+          <label id="speedLabel">表示速度</label>
+          <div class="chips" id="speedChips" role="group" aria-labelledby="speedLabel">
+            <button type="button" data-speed="normal" aria-pressed="false">通常</button>
+            <button type="button" data-speed="slow" aria-pressed="true">スロー</button>
+            <button type="button" data-speed="super" aria-pressed="false">超スロー</button>
+          </div>
           <button class="smallbtn" id="pauseBtn" type="button">一時停止</button>
           <button class="smallbtn" id="resetBtn" type="button">記録をリセット</button>
-          <span class="ctlnote" style="margin:0">測り方を切り替えると記録はリセットされる。流入の条件はいつも同じ。</span>
         </div>
+        <p class="ctlnote">表示速度は見え方だけを変える（上の装置条件とは別で、記録される割合は変わらない）。測り方を切り替えると記録はリセットされる。流入の条件はいつも同じ。</p>
       </section>
     </div>
 
@@ -191,18 +209,18 @@ SPECIES.forEach(function(s){
 /* ---------- モード定義 ---------- */
 var MODES={
   scan:{ name:"スキャン", sub:"四重極・門を掃引する",
-    feature:"門を高速で動かして、全体を順に見る。ただし1つの m/z を見ている時間は一瞬だけ。",
+    feature:"門を掃引して、全体を順に見る。ただし1つの m/z を見ている時間は一瞬だけ。",
     get:"スペクトル全体。何がいるか分かる。",
     lose:"感度。門が合っていない間のイオンは全部ロッドに当たって消える。",
-    why:["四重極は、電圧の条件に合った m/z のイオンだけが中心軸のまわりを安定に振動して通り抜けられる装置。条件を時間とともに変えると、通れる m/z の門が 80 → 360 と掃引する（スキャン）。",
-         "大事なのは、イオンが順番待ちをしているのではないこと。門が合っていない瞬間に飛び込んだイオンは、ロッドにぶつかってその場で消える。だからスキャンは「全体が見える代わりに、ほとんどのイオンを捨てている」測り方になる。",
+    why:["四重極は、電圧の条件に合った m/z のイオンだけが中心軸のまわりを安定に振動して通り抜けられる装置。条件を時間とともに変えると、通れる m/z の門が 80 → 360 と掃引する（スキャン）。選別は入り口の一瞬ではなく、四重極の長さ全体で起きる。合うイオンは中心付近を蛇行しながら進み、合わないイオンは振動の振幅が育って途中でロッドに当たって消える。",
+         "大事なのは、イオンが順番待ちをしているのではないこと。門が合っていない瞬間に飛び込んだイオンは、四重極の中で振幅が育ってロッドに吸着して消える。だからスキャンは「全体が見える代わりに、ほとんどのイオンを捨てている」測り方になる。実機ではイオンの通過は掃引より桁違いに速く、1個が通る間、門の m/z はほぼ一定。この画面でもその前提で描いている。",
          "スキャンを速くすると1周は短くなるが、門が合っている時間がさらに短くなり、記録できるカウントが減ってスペクトルが粗くなる。遅くするとカウントは増えるが、LCのピークが過ぎていく間にスペクトルを撮ることになり、ピークの形を追う点数（1ピークあたりの点数）が減って定量が歪む。"],
     kobore:["未知のものを探すときはまずスキャン。「何がいるか分からない」段階では、感度を捨ててでも全体を見る価値がある。逆に、見るものが決まっている定量ではスキャンは不利になりやすい。"]},
   sim:{ name:"SIM", sub:"四重極・門を固定する",
     feature:"門を1つの m/z に固定して、ずっと見つめる。他のイオンは全部捨てる。",
     get:"感度。目的のイオンをほぼ全部拾えるのでカウントが速く溜まる。",
     lose:"それ以外すべて。見ていない m/z に何がいても、記録には残らない。",
-    why:["SIM（Selected Ion Monitoring）は、スキャンをやめて門を目的の m/z に固定する測り方。目的のイオンは常時通り抜けられるので、同じ時間でもスキャンより桁違いにカウントが溜まり、微量でも検出できる。",
+    why:["SIM（Selected Ion Monitoring）は、スキャンをやめて門を目的の m/z に固定する測り方。目的のイオンは中心付近を安定に振動して常時通り抜け、合わないイオンは四重極の中で振幅が育ってロッドに当たって消える。同じ時間でもスキャンより桁違いにカウントが溜まり、微量でも検出できる。",
          "代償は単純で、門に合わないイオンは例外なく捨てられる。記録に残るのは1本の線（クロマトグラム）だけで、「他に何がいたか」は後から知りようがない。",
          "見る m/z のチップを切り替えてみよう。流入は同じなのに、記録されるものがまるごと入れ替わる。"],
     kobore:["SIMやMRMの怖さは「見ていないものは、存在しないことになる」こと。想定外の不純物がピークを出していても、門が合っていなければデータには何も残らない。感度と引き換えに、視野を意図的に狭めている。"]},
@@ -234,8 +252,11 @@ var MODES={
 var MODE_ORDER=["scan","sim","mrm","tof","orbi"];
 
 /* ---------- 状態 ---------- */
+var SPEEDS={normal:1, slow:0.3, super:0.12}; // 表示速度（見え方だけ。装置条件とは別）
 var state={
   mode:"scan", paused:false, t:11, elapsed:0, // t=11: LCピークの山の近くから始めて、最初から流入が見えるように
+  speedFactor:SPEEDS.slow, // 最初からスローで、選別の過程が目で追えるように
+  gatePhase:0.16,          // 掃引の位相（0..1）。門が m/z 150 に近づく所から始める
   kept:0, dropped:0, pulses:0,
   scanCycle:1.2,        // 秒/周
   simMz:150,
@@ -291,8 +312,8 @@ var MAT={
   gray:new THREE.MeshBasicMaterial({color:0x5b6a7d,transparent:true,opacity:0.55})
 };
 var apparatus=new THREE.Group(); scene.add(apparatus);
-var detectorMesh=null, gateRing=null, gateRing2=null, gasDots=null, pusherPlate=null, orbiBarrel=null;
-var detectorFlash=0, detectorPulse=null, detectorPulseAge=9;
+var detectorMesh=null, gateFields=[], gasDots=null, pusherPlate=null, orbiBarrel=null;
+var detectorFlash=0, detectorPulse=null, detectorPulseAge=9, detectorFlashLabel=null;
 
 function labelSprite(text, scale){
   var c=document.createElement("canvas"); c.width=512; c.height=128;
@@ -333,8 +354,13 @@ function sourceAndDetector(detX){
   detectorPulse.position.set(detX-0.28,0,0);
   apparatus.add(detectorPulse);
   addLabel("検出器",detX,2.35,0,0.8);
+  // イオンが届いて記録された瞬間だけ光る表示
+  detectorFlashLabel=labelSprite("記録",0.62);
+  detectorFlashLabel.position.set(detX,-2.05,0);
+  detectorFlashLabel.material.opacity=0;
+  apparatus.add(detectorFlashLabel);
 }
-function quadrupole(cx,len,label){
+function quadrupole(cx,len,label,withField){
   var g=new THREE.Group(); apparatus.add(g);
   var R=0.95;
   [[R,0],[-R,0],[0,R],[0,-R]].forEach(function(p){
@@ -345,22 +371,26 @@ function quadrupole(cx,len,label){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.13,12,40),MAT.housing);
     ring.rotation.y=Math.PI/2; ring.position.set(cx+dx,0,0); g.add(ring);
   });
+  if(withField){
+    // 門は入り口の面ではなく四重極の長さ全体。選別が起きる領域を薄く光らせる。
+    // 門が流入中のどれかの m/z に合っている間は琥珀色、外れている間は青灰色。
+    var field=new THREE.Mesh(
+      new THREE.CylinderGeometry(0.64,0.64,len-0.15,36,1,true),
+      new THREE.MeshBasicMaterial({color:0x54677f,transparent:true,opacity:0.07,
+        side:THREE.DoubleSide,depthWrite:false}));
+    field.rotation.z=Math.PI/2; field.position.set(cx,0,0); field.renderOrder=2;
+    g.add(field); gateFields.push(field);
+  }
   if(label) addLabel(label,cx,2.35,0,0.85);
   return g;
-}
-function makeGateRing(x){
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.62,0.055,10,48),
-    new THREE.MeshBasicMaterial({color:0xffc46b,transparent:true,opacity:0.9}));
-  ring.rotation.y=Math.PI/2; ring.position.set(x,0,0); apparatus.add(ring);
-  return ring;
 }
 function clearApparatus(){
   while(apparatus.children.length){
     var ch=apparatus.children.pop();
     apparatus.remove(ch);
   }
-  detectorMesh=null; gateRing=null; gateRing2=null; gasDots=null; pusherPlate=null; orbiBarrel=null;
-  detectorPulse=null; detectorPulseAge=9; detectorFlash=0;
+  detectorMesh=null; gateFields=[]; gasDots=null; pusherPlate=null; orbiBarrel=null;
+  detectorPulse=null; detectorPulseAge=9; detectorFlash=0; detectorFlashLabel=null;
 }
 function buildApparatus(){
   clearApparatus();
@@ -371,14 +401,12 @@ function buildApparatus(){
   if(m==="scan"||m==="sim"){
     sourceAndDetector(6.4);
     cylX(0.5,3.4,MAT.glass,-4.4,0,0);
-    quadrupole(0,5.6,"四重極（門）");
-    gateRing=makeGateRing(-2.8);
+    quadrupole(0,5.6,"四重極（全体が門）",true);
     cylX(0.5,3.0,MAT.glass,4.4,0,0);
   }else if(m==="mrm"){
     sourceAndDetector(7.6);
     cylX(0.5,1.8,MAT.glass,-5.4,0,0);
-    quadrupole(-3.4,2.6,"Q1（150に固定）");
-    gateRing=makeGateRing(-4.7);
+    quadrupole(-3.4,2.6,"Q1（150に固定）",true);
     // コリジョンセル
     cylX(1.05,2.6,MAT.glass,0,0,0);
     cylX(1.12,0.3,MAT.housing,-1.45,0,0); cylX(1.12,0.3,MAT.housing,1.45,0,0);
@@ -391,8 +419,7 @@ function buildApparatus(){
       d.position.set((Math.random()-0.5)*2.4,(Math.random()-0.5)*1.5,(Math.random()-0.5)*1.5);
       gasDots.add(d);
     }
-    quadrupole(3.6,2.6,"Q3（105に固定）");
-    gateRing2=makeGateRing(2.3);
+    quadrupole(3.6,2.6,"Q3（105に固定）",true);
     cylX(0.5,1.6,MAT.glass,6.0,0,0);
   }else if(m==="tof"){
     sourceAndDetector(7.4);
@@ -462,9 +489,9 @@ function spawnIon(x,y,z){
   var sp=pickSpecies();
   var mesh=new THREE.Mesh(ionGeo,speciesMats[sp.id]);
   mesh.position.set(x,y,z); scene.add(mesh);
-  var p={mesh:mesh, sp:sp, mz:sp.mz, vx:3.4, vy:0, vz:0,
+  var p={mesh:mesh, sp:sp, mz:sp.mz, vx:4.2, vy:0, vz:0,
     phase:Math.random()*Math.PI*2, state:"fly", age:0, dead:false,
-    frag:null, orbit:null, holdJitter:null};
+    frag:null, orbit:null, zoneVis:{}, dropDir:null, dropAge:0};
   particles.push(p);
   return p;
 }
@@ -472,8 +499,11 @@ function killIon(p,recorded){
   p.dead=true; scene.remove(p.mesh);
   if(recorded){ state.kept++; detectorFlash=1; detectorPulseAge=0; }
 }
-function dropIon(p){
-  if(p.state!=="drop"){ p.state="drop"; state.dropped++; p.mesh.material=MAT.gray; p.dropAge=0; }
+function dropIon(p,dir){
+  // ロッドに当たった瞬間に数える。dir は当たったロッドの向き（y,z）
+  if(p.state!=="drop"){
+    p.state="drop"; state.dropped++; p.mesh.material=MAT.gray; p.dropAge=0; p.dropDir=dir;
+  }
 }
 function recordSpectrum(mz){
   var key=Math.round(mz);
@@ -481,10 +511,16 @@ function recordSpectrum(mz){
 }
 
 /* モード別ゾーン定義: x範囲と通過判定。
-   判定はゾーンに入った瞬間に1回だけ行う。実機でもイオンの四重極通過は
-   掃引に対して一瞬で、「門が合った瞬間に飛び込んだイオンだけ抜ける」。
-   中にいる間ずっと判定し続けると、掃引で門が動く間に全イオンが外れて
-   検出器に1個も届かなくなる。 */
+   内部の判定はゾーンに入った瞬間の門で行うが、絵としては選別が
+   四重極の長さ全体で起きるように描く。通過イオンは中心付近を蛇行し、
+   落ちるイオンは振幅が育って途中でロッドに当たって消える。
+   実機ではイオンの通過は掃引より桁違いに速く、1個が通る間は門の m/z が
+   ほぼ一定。その前提が絵でも成り立つよう、表示上の掃引周期は
+   装置条件のスキャン周期（秒/周）よりずっと長く伸ばして描く。
+   スライダーの速い／遅いの順序と、点数・カウントへの効き方はそのまま。 */
+function scanDisplayPeriod(){
+  return 8+4*state.scanCycle; // 表示秒/周（既定1.2秒/周 → 約12.8表示秒/周）
+}
 function scanHalfWidth(){
   // 遅いスキャンほど1つのm/zに長く留まるので、拾える窓が広がる（模式化）
   return Math.min(13, 2.5+6*state.scanCycle);
@@ -525,10 +561,12 @@ function fragmentIon(p){
 var spawnAcc=0, tofTimer=0, orbiTimer=0;
 function updateParticles(dt){
   var mode=state.mode;
-  /* 門の位置を先に更新する（入口判定とHUD・門リングを同じ瞬間に揃える） */
+  /* 門の位置を先に更新する（判定とHUD・場の色を同じ瞬間に揃える）。
+     表示上の掃引はイオンの通過より十分遅く、1個が四重極を通る間は
+     門の m/z がほぼ一定に見える。 */
   if(mode==="scan"){
-    var scanPh=(state.t%state.scanCycle)/state.scanCycle;
-    state.gateMz=80+280*scanPh;
+    state.gatePhase=(state.gatePhase+dt/scanDisplayPeriod())%1;
+    state.gateMz=80+280*state.gatePhase;
   }else if(mode==="sim"){ state.gateMz=state.simMz; }
   /* --- 生成 --- */
   if(mode==="scan"||mode==="sim"||mode==="mrm"){
@@ -581,13 +619,14 @@ function updateParticles(dt){
       return;
     }
     if(p.state==="drop"){
+      // ロッドに吸着して消える。向きは当たったロッドの方向のまま縮む。
       p.dropAge+=dt;
-      pos.x+=p.vx*0.35*dt;
-      var rad=0.25+p.dropAge*2.6;
-      pos.y=Math.cos(p.phase+p.dropAge*9)*rad*0.62;
-      pos.z=Math.sin(p.phase+p.dropAge*9)*rad*0.62;
-      p.mesh.scale.setScalar(Math.max(0.01,1-p.dropAge*1.5));
-      if(p.dropAge>0.65) killIon(p,false);
+      pos.x+=p.vx*0.22*dt;
+      var pull=Math.min(1,dt*9);
+      pos.y+=(p.dropDir[0]*0.88-pos.y)*pull;
+      pos.z+=(p.dropDir[1]*0.88-pos.z)*pull;
+      p.mesh.scale.setScalar(Math.max(0.01,1-p.dropAge/0.24));
+      if(p.dropAge>0.24) killIon(p,false);
       return;
     }
     if(mode==="tof"){
@@ -619,33 +658,63 @@ function updateParticles(dt){
       }
       return;
     }
-    /* scan / sim / mrm: 左から右へ */
+    /* scan / sim / mrm: 左から右へ。選別は四重極の長さ全体で起きる絵にする。
+       通過イオンは中心付近を蛇行し、落ちるイオンは振幅が育って
+       四重極の途中でロッドに当たって消える。 */
+    var insideVx=(mode==="mrm")?7:14;   // 四重極内は軸方向に速く抜ける
+    var targetVx=4.2;
+    for(var zj=0;zj<zones.length;zj++){
+      if(pos.x>zones[zj].x0&&pos.x<zones[zj].x1) targetVx=insideVx;
+    }
+    if(zones.length&&pos.x>=zones[zones.length-1].x1) targetVx=14; // 最後の門を抜けたら検出器へ
+    p.vx+=(targetVx-p.vx)*Math.min(1,dt*8);
     pos.x+=p.vx*dt;
-    // 中心軸まわりの小さな振動（安定軌道）
+
     var inZone=false;
     for(var zi=0;zi<zones.length;zi++){
       var z=zones[zi];
-      if(pos.x>z.x0&&pos.x<z.x1){
-        inZone=true;
-        if(!p.zoneDecided) p.zoneDecided={};
-        if(!p.zoneDecided[zi]){
-          p.zoneDecided[zi]=true;
-          if(!z.pass(p)){ dropIon(p); return; }
-          if(mode==="scan"){
-            // 通ったイオンは加速して検出器まで一気に届く。形も伸ばして
-            // 「門を通って検出器へ向かっている」流れを目で追えるようにする
-            p.vx=5.6;
-            p.mesh.scale.set(2.1,1.3,1.3);
-          }
-        }
+      if(pos.x<=z.x0||pos.x>=z.x1) continue;
+      inZone=true;
+      var vis=p.zoneVis[zi];
+      if(!vis){
+        // 入った瞬間の門で運命が決まる。ただし絵の上では、結果は
+        // 四重極を進む間に少しずつ現れる（安定な蛇行／振幅の成長）。
+        var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+        vis=p.zoneVis[zi]={
+          pass:z.pass(p),
+          endP:0.45+Math.random()*0.45,              // 落ちる位置（四重極の途中）
+          dir:dirs[Math.floor(Math.random()*4)]      // 当たるロッドの向き
+        };
+      }
+      var prog=(pos.x-z.x0)/(z.x1-z.x0);             // 四重極内の進行度 0..1
+      if(vis.pass){
+        // 安定軌道: 中心付近を一定の振幅で蛇行する
+        var ramp=Math.min(1,prog/0.15);
+        var amp=0.3*ramp*ramp*(3-2*ramp);
+        var ang=p.phase+prog*Math.PI*5;
+        pos.y=Math.cos(ang)*amp;
+        pos.z=Math.sin(ang)*amp;
+      }else{
+        // 不安定軌道: ロッド方向への振動の振幅が育ち、途中でロッドに当たる。
+        // 位相は、進行度 endP の所で振れが最大になってロッドに届くよう合わせる。
+        var frac=Math.min(1,prog/vis.endP);
+        var grow=0.72*frac*frac;
+        var osc=Math.sin(-Math.PI/2+frac*Math.PI*5);
+        var d=grow*osc;
+        var perp=0.1*frac*Math.sin(p.phase+frac*Math.PI*2.5);
+        pos.y=vis.dir[0]*d-vis.dir[1]*perp;
+        pos.z=vis.dir[1]*d+vis.dir[0]*perp;
+        if(prog>=vis.endP){ dropIon(p,vis.dir); return; }
       }
     }
-    if(inZone){
-      var wob=0.34;
-      pos.y=Math.cos(p.phase+state.t*16)*wob;
-      pos.z=Math.sin(p.phase+state.t*16)*wob;
-    }else{
-      pos.y*=Math.max(0,1-dt*2.2); pos.z*=Math.max(0,1-dt*2.2);
+    if(!inZone){
+      pos.y*=Math.max(0,1-dt*2.6); pos.z*=Math.max(0,1-dt*2.6);
+      if(zones.length&&pos.x>=zones[zones.length-1].x1){
+        // 門を抜けたイオンは少し伸びて検出器へ向かう（届く瞬間を追いやすく）
+        var sx=p.mesh.scale.x+(1.7-p.mesh.scale.x)*Math.min(1,dt*7);
+        var sy=p.mesh.scale.y+(1.18-p.mesh.scale.y)*Math.min(1,dt*7);
+        p.mesh.scale.set(sx,sy,sy);
+      }
     }
     if(mode==="mrm"&&!p.fragmented&&pos.x>-0.9&&pos.x<0.9&&(p.sp.target||p.sp.isobar)){
       fragmentIon(p);
@@ -668,26 +737,30 @@ function updateParticles(dt){
       state.chromaAcc=0; state.chromaTimer=0;
     }
   }
-  /* ゲート表示: リングが光っている間に入ったイオンが通る（判定の窓と一致させる） */
-  if(gateRing){
+  /* 場の色: 門が流入中のどれかの m/z に合っている間、四重極全体が琥珀色に光る
+     （判定の窓と一致させる）。MRMのQ1・Q3は固定なので常時琥珀色。 */
+  if(gateFields.length){
     var aligned=false;
     var alignWin=(mode==="scan")?scanHalfWidth():3;
     SPECIES.forEach(function(s){ if(Math.abs(s.mz-state.gateMz)<alignWin) aligned=true; });
     if(mode==="mrm") aligned=true;
-    gateRing.material.color.setHex(aligned?0xffc46b:0x54677f);
-    gateRing.material.opacity=aligned?0.95:0.45;
+    gateFields.forEach(function(f){
+      f.material.color.setHex(aligned?0xffc46b:0x54677f);
+      f.material.opacity=aligned?0.13:0.06;
+    });
   }
   if(gasDots) gasDots.rotation.x+=dt*0.7;
   if(detectorMesh){
-    detectorFlash=Math.max(0,detectorFlash-dt*2.2);
-    detectorMesh.material.emissive.setRGB(detectorFlash*0.9,detectorFlash*0.55,detectorFlash*0.12);
+    detectorFlash=Math.max(0,detectorFlash-dt*2.0);
+    detectorMesh.material.emissive.setRGB(detectorFlash*0.95,detectorFlash*0.58,detectorFlash*0.14);
   }
+  if(detectorFlashLabel) detectorFlashLabel.material.opacity=detectorFlash*0.95;
   if(detectorPulse){
     detectorPulseAge+=dt;
-    if(detectorPulseAge<0.55){
-      var ps=1+detectorPulseAge*1.1;
+    if(detectorPulseAge<0.6){
+      var ps=1+detectorPulseAge*2.1;
       detectorPulse.scale.set(ps,ps,ps);
-      detectorPulse.material.opacity=0.9*(1-detectorPulseAge/0.55);
+      detectorPulse.material.opacity=0.95*(1-detectorPulseAge/0.6);
     }else{
       detectorPulse.material.opacity=0;
     }
@@ -734,6 +807,7 @@ function setMode(id){
   document.getElementById("koboreText").innerHTML=MODES[id].kobore.map(function(t){return "<p>"+t+"</p>";}).join("");
   document.getElementById("whyBox").open=false;
   document.getElementById("koboreBox").open=false;
+  if(id==="scan") state.gatePhase=0.16; // 門が m/z 150 に近づく所から掃引を始める
   buildControls();
   buildApparatus();
   resetRecord();
@@ -759,7 +833,7 @@ function buildControls(){
     sliderCtl("スキャン速度（1周）",0.4,4,0.1,state.scanCycle,
       function(v){ return v.toFixed(1)+" 秒/周"; },
       function(v){ state.scanCycle=v; },
-      "速くすると門が合う時間が短くなりカウントが減る。遅くするとLCピークを追う点数が減る。右の「1ピークあたりの点数」とスペクトルの粗さを見比べよう。");
+      "これは装置の条件。速くすると門が合う時間が短くなりカウントが減る。遅くするとLCピークを追う点数が減る。右の「1ピークあたりの点数」とスペクトルの粗さを見比べよう。表示では選別の過程が見えるよう掃引をゆっくりに伸ばして描いている（実機ではイオンの通過は掃引より桁違いに速く、1個が通る間、門のm/zはほぼ一定）。");
   }else if(m==="sim"){
     var lab=document.createElement("label"); lab.textContent="見る m/z"; row.appendChild(lab);
     var chips=document.createElement("div"); chips.className="chips"; row.appendChild(chips);
@@ -797,17 +871,63 @@ document.getElementById("pauseBtn").addEventListener("click",function(){
   this.textContent=state.paused?"再開":"一時停止";
 });
 document.getElementById("resetBtn").addEventListener("click",function(){ resetRecord(); });
+/* 表示速度: 全モード共通。時間の進み方だけを変え、装置条件には触らない。 */
+var speedChips=document.getElementById("speedChips");
+Array.prototype.forEach.call(speedChips.children,function(b){
+  b.addEventListener("click",function(){
+    state.speedFactor=SPEEDS[b.dataset.speed];
+    Array.prototype.forEach.call(speedChips.children,function(c){
+      c.setAttribute("aria-pressed", c===b?"true":"false");
+    });
+  });
+});
 
 /* ---------- HUD・統計 ---------- */
 var gateHud=document.getElementById("gateHud");
+var hudMode=null, hudVal=null, hudMarker=null;
+function sweepBarHtml(){
+  var ticks=SPECIES.filter(function(s){ return !s.isobar; }).map(function(s){
+    var left=((s.mz-80)/280*100).toFixed(1);
+    return '<span class="tick" style="left:'+left+'%;background:'+s.css+'"></span>';
+  }).join("");
+  return '<div class="sweepbar">'+ticks+'<span class="marker"></span>'+
+    '<span class="ends" style="left:0">80</span><span class="ends" style="right:0">360</span></div>';
+}
+function buildHud(){
+  var m=state.mode; hudMode=m; hudVal=null; hudMarker=null;
+  if(m==="scan"){
+    gateHud.innerHTML='<div class="gatelabel">いま通れる門（掃引中）</div>'+
+      '<div class="gateval">m/z <b></b></div>'+sweepBarHtml();
+  }else if(m==="sim"){
+    gateHud.innerHTML='<div class="gatelabel">門は固定</div>'+
+      '<div class="gateval">m/z <b></b> <span class="gatesub">だけ通れる</span></div>'+sweepBarHtml();
+  }else if(m==="mrm"){
+    gateHud.innerHTML='<div class="gatelabel">二重の鍵</div>'+
+      '<div class="gateval"><b>150 → 105</b></div><div class="gatesub">の遷移だけ記録</div>';
+  }else if(m==="tof"){
+    gateHud.innerHTML='<div class="gatelabel">門はない</div>'+
+      '<div class="gateval"><b>全 m/z</b></div><div class="gatesub">を一斉に飛ばす</div>';
+  }else{
+    gateHud.innerHTML='<div class="gatelabel">門はない</div>'+
+      '<div class="gateval"><b>振動</b></div><div class="gatesub">を聞いて変換する</div>';
+  }
+  hudVal=gateHud.querySelector(".gateval b");
+  hudMarker=gateHud.querySelector(".sweepbar .marker");
+}
 function updateHud(){
-  var m=state.mode, html="";
-  if(m==="scan") html="いま通れる門<br><b>m/z "+Math.round(state.gateMz)+"</b> を掃引中（80→360）";
-  else if(m==="sim") html="門は固定<br><b>m/z "+state.simMz+"</b> だけ通れる";
-  else if(m==="mrm") html="二重の鍵<br><b>150 → 105</b> の遷移だけ記録";
-  else if(m==="tof") html="門はない<br><b>全 m/z</b> を一斉に飛ばす";
-  else html="門はない<br><b>振動</b>を聞いて変換する";
-  if(gateHud.innerHTML!==html) gateHud.innerHTML=html;
+  if(hudMode!==state.mode) buildHud();
+  var m=state.mode;
+  if(m==="scan"||m==="sim"){
+    var val=String(Math.round(state.gateMz));
+    if(hudVal&&hudVal.textContent!==val) hudVal.textContent=val;
+    if(hudMarker) hudMarker.style.left=((state.gateMz-80)/280*100)+"%";
+    var alignWin=(m==="scan")?scanHalfWidth():3;
+    var aligned=false;
+    SPECIES.forEach(function(s){ if(Math.abs(s.mz-state.gateMz)<alignWin) aligned=true; });
+    gateHud.classList.toggle("aligned",aligned);
+  }else{
+    gateHud.classList.add("aligned");
+  }
 }
 function extraStat(){
   var m=state.mode;
@@ -1020,8 +1140,9 @@ function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(0.05,(now-last)/1000); last=now;
   if(!state.paused){
-    state.t+=dt; state.elapsed+=dt;
-    updateParticles(dt);
+    var sdt=dt*state.speedFactor; // 表示速度: 時間の進み方だけを変える
+    state.t+=sdt; state.elapsed+=sdt;
+    updateParticles(sdt);
   }
   placeCamera();
   resize();
