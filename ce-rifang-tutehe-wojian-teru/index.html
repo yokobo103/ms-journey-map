@@ -139,7 +139,7 @@
           <button class="smallbtn" id="pauseBtn" type="button">一時停止</button>
           <button class="smallbtn" id="resetBtn" type="button">記録をリセット</button>
         </div>
-        <p class="ctlnote">表示速度は見え方だけを変える（上の装置条件とは別で、記録される割合は変わらない）。測り方を切り替えると記録はリセットされる。流入の条件はいつも同じ。</p>
+        <p class="ctlnote">表示速度は見え方だけを変える（記録される割合は変わらない）。測り方を切り替えると記録はリセットされる。流入の条件はいつも同じ。</p>
       </section>
     </div>
 
@@ -214,7 +214,7 @@ var MODES={
     lose:"感度。門が合っていない間のイオンは全部ロッドに当たって消える。",
     why:["四重極は、電圧の条件に合った m/z のイオンだけが中心軸のまわりを安定に振動して通り抜けられる装置。条件を時間とともに変えると、通れる m/z の門が 80 → 360 と掃引する（スキャン）。選別は入り口の一瞬ではなく、四重極の長さ全体で起きる。合うイオンは中心付近を蛇行しながら進み、合わないイオンは振動の振幅が育って途中でロッドに当たって消える。",
          "大事なのは、イオンが順番待ちをしているのではないこと。門が合っていない瞬間に飛び込んだイオンは、四重極の中で振幅が育ってロッドに吸着して消える。だからスキャンは「全体が見える代わりに、ほとんどのイオンを捨てている」測り方になる。実機ではイオンの通過は掃引より桁違いに速く、1個が通る間、門の m/z はほぼ一定。この画面でもその前提で描いている。",
-         "スキャンを速くすると1周は短くなるが、門が合っている時間がさらに短くなり、記録できるカウントが減ってスペクトルが粗くなる。遅くするとカウントは増えるが、LCのピークが過ぎていく間にスペクトルを撮ることになり、ピークの形を追う点数（1ピークあたりの点数）が減って定量が歪む。"],
+         "実機では掃引速度の設定で、1周の速さと各 m/z に留まる時間の綱引きになる。速く回すほど門が合う時間は短くなってカウントが減り、遅く回すほどLCピークを追う点数が減る。この画面では掃引をゆっくりに伸ばして固定し、門が合った瞬間だけ記録が溜まる様子に集中できるようにしている。見え方の速さは表示速度で変えられる。"],
     kobore:["未知のものを探すときはまずスキャン。「何がいるか分からない」段階では、感度を捨ててでも全体を見る価値がある。逆に、見るものが決まっている定量ではスキャンは不利になりやすい。"]},
   sim:{ name:"SIM", sub:"四重極・門を固定する",
     feature:"門を1つの m/z に固定して、ずっと見つめる。他のイオンは全部捨てる。",
@@ -258,7 +258,6 @@ var state={
   speedFactor:SPEEDS.slow, // 最初からスローで、選別の過程が目で追えるように
   gatePhase:0.16,          // 掃引の位相（0..1）。門が m/z 150 に近づく所から始める
   kept:0, dropped:0, pulses:0,
-  scanCycle:1.2,        // 秒/周
   simMz:150,
   ce:25,                // eV
   tofInterval:1.6,      // 秒
@@ -515,18 +514,12 @@ function recordSpectrum(mz){
    四重極の長さ全体で起きるように描く。通過イオンは中心付近を蛇行し、
    落ちるイオンは振幅が育って途中でロッドに当たって消える。
    実機ではイオンの通過は掃引より桁違いに速く、1個が通る間は門の m/z が
-   ほぼ一定。その前提が絵でも成り立つよう、表示上の掃引周期は
-   装置条件のスキャン周期（秒/周）よりずっと長く伸ばして描く。
-   スライダーの速い／遅いの順序と、点数・カウントへの効き方はそのまま。 */
-function scanDisplayPeriod(){
-  return 8+4*state.scanCycle; // 表示秒/周（既定1.2秒/周 → 約12.8表示秒/周）
-}
-function scanHalfWidth(){
-  // 遅いスキャンほど1つのm/zに長く留まるので、拾える窓が広がる（模式化）
-  return Math.min(13, 2.5+6*state.scanCycle);
-}
+   ほぼ一定。その前提が絵でも成り立つよう、表示上の掃引は実機よりずっと
+   ゆっくりに伸ばして固定する。見え方の速さは表示速度で変える。 */
+var SCAN_PERIOD=12.8;     // 表示秒/周（固定）
+var SCAN_HALF_WIDTH=9.7;  // 門が合っているとみなす窓の半幅（模式化）
 function zonesFor(mode){
-  if(mode==="scan") return [{x0:-2.8,x1:2.8,pass:function(p){ return Math.abs(p.mz-state.gateMz)<scanHalfWidth(); }}];
+  if(mode==="scan") return [{x0:-2.8,x1:2.8,pass:function(p){ return Math.abs(p.mz-state.gateMz)<SCAN_HALF_WIDTH; }}];
   if(mode==="sim")  return [{x0:-2.8,x1:2.8,pass:function(p){ return Math.abs(p.mz-state.simMz)<2.2; }}];
   if(mode==="mrm")  return [
     {x0:-4.7,x1:-2.1,pass:function(p){ return Math.abs(p.mz-150)<2.2; }},
@@ -565,7 +558,7 @@ function updateParticles(dt){
      表示上の掃引はイオンの通過より十分遅く、1個が四重極を通る間は
      門の m/z がほぼ一定に見える。 */
   if(mode==="scan"){
-    state.gatePhase=(state.gatePhase+dt/scanDisplayPeriod())%1;
+    state.gatePhase=(state.gatePhase+dt/SCAN_PERIOD)%1;
     state.gateMz=80+280*state.gatePhase;
   }else if(mode==="sim"){ state.gateMz=state.simMz; }
   /* --- 生成 --- */
@@ -741,7 +734,7 @@ function updateParticles(dt){
      （判定の窓と一致させる）。MRMのQ1・Q3は固定なので常時琥珀色。 */
   if(gateFields.length){
     var aligned=false;
-    var alignWin=(mode==="scan")?scanHalfWidth():3;
+    var alignWin=(mode==="scan")?SCAN_HALF_WIDTH:3;
     SPECIES.forEach(function(s){ if(Math.abs(s.mz-state.gateMz)<alignWin) aligned=true; });
     if(mode==="mrm") aligned=true;
     gateFields.forEach(function(f){
@@ -830,10 +823,8 @@ function buildControls(){
   var row=document.getElementById("ctlRow"); row.innerHTML="";
   var m=state.mode;
   if(m==="scan"){
-    sliderCtl("スキャン速度（1周）",0.4,4,0.1,state.scanCycle,
-      function(v){ return v.toFixed(1)+" 秒/周"; },
-      function(v){ state.scanCycle=v; },
-      "これは装置の条件。速くすると門が合う時間が短くなりカウントが減る。遅くするとLCピークを追う点数が減る。右の「1ピークあたりの点数」とスペクトルの粗さを見比べよう。表示では選別の過程が見えるよう掃引をゆっくりに伸ばして描いている（実機ではイオンの通過は掃引より桁違いに速く、1個が通る間、門のm/zはほぼ一定）。");
+    // 装置条件のスライダーは置かない。掃引は固定で、門が合う瞬間を見ることに集中する。
+    document.getElementById("ctlNote").textContent="門が m/z 80 → 360 を掃引し続けている。左上の門の数字と掃引バーの印が、流入中のイオンの色と重なった瞬間だけ、そのイオンが検出器まで届いて記録される。";
   }else if(m==="sim"){
     var lab=document.createElement("label"); lab.textContent="見る m/z"; row.appendChild(lab);
     var chips=document.createElement("div"); chips.className="chips"; row.appendChild(chips);
@@ -921,7 +912,7 @@ function updateHud(){
     var val=String(Math.round(state.gateMz));
     if(hudVal&&hudVal.textContent!==val) hudVal.textContent=val;
     if(hudMarker) hudMarker.style.left=((state.gateMz-80)/280*100)+"%";
-    var alignWin=(m==="scan")?scanHalfWidth():3;
+    var alignWin=(m==="scan")?SCAN_HALF_WIDTH:3;
     var aligned=false;
     SPECIES.forEach(function(s){ if(Math.abs(s.mz-state.gateMz)<alignWin) aligned=true; });
     gateHud.classList.toggle("aligned",aligned);
@@ -932,8 +923,8 @@ function updateHud(){
 function extraStat(){
   var m=state.mode;
   if(m==="scan"){
-    var pts=Math.max(1,Math.round(7/state.scanCycle));
-    return [pts+" 点","1ピークあたりの点数"];
+    var peaks=Object.keys(state.spectrum).length;
+    return [peaks+" / 5 本","記録できたピーク"];
   }
   if(m==="sim"){
     var c=state.spectrum[Math.round(state.simMz)]||0;
