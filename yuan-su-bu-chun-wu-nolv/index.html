@@ -123,7 +123,25 @@
   .plot-head .ttl{font-size:15px;font-weight:700}
   .plot-head .ttl b{color:var(--amber)}
   .plot-head .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  #iso{display:block;width:100%;height:170px;margin-top:4px}
+  #iso{display:block;width:100%;height:118px;margin-top:4px}
+  .gate-hud{position:absolute;left:12px;bottom:12px;width:min(452px,calc(100% - 24px));
+    background:rgba(6,16,26,.72);color:#eaf4fb;border-radius:12px;padding:10px 13px;
+    backdrop-filter:blur(6px);pointer-events:none;display:none}
+  .gate-hud.show{display:block}
+  .gate-hud .gh-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .gate-hud .gh-ttl{font-size:12.5px;font-weight:700;letter-spacing:.04em}
+  .gate-hud .gh-now{font-size:12.5px;color:#ffd9a0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gate-chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 7px}
+  .gate-chips span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(127,212,238,.14);
+    color:#a9c6da;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gate-chips span.on{background:#c47b12;color:#fff;font-weight:700}
+  .gate-chips span.on.rh{background:#1e8a4c}
+  .gate-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+  .gate-bar i{display:block;height:100%;width:0;background:#f0a83c;border-radius:99px}
+  .gate-hud .gh-count{margin:7px 0 0;font-size:12.5px;color:#c4d9e8;font-variant-numeric:tabular-nums;line-height:1.5}
+  .gate-hud .gh-count b{color:#fff}
+  .gate-hud .gh-note{margin:3px 0 0;font-size:11.5px;color:#8fa8c4;line-height:1.5}
+  @media (max-width:560px){.gate-hud .gh-note{display:none}.gate-chips span{font-size:10.5px;padding:2px 7px}}
   .plot-foot{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
   .limitbar{height:22px;background:var(--chip);border:1px solid var(--line);border-radius:8px;position:relative;overflow:hidden;margin:8px 0 4px}
   .limitbar .fill{position:absolute;inset:0 auto 0 0;background:var(--good);transition:width .35s}
@@ -151,6 +169,13 @@
           <p id="sceneCap"></p>
         </div>
         <div class="form-chip" id="formChip"></div>
+        <div class="gate-hud" id="gateHud" aria-label="四重極の門のピークホッピング">
+          <div class="gh-head"><span class="gh-ttl">四重極の門 ・ ピークホッピング</span><span class="gh-now" id="gateNow"></span></div>
+          <div class="gate-chips" id="gateChips"></div>
+          <div class="gate-bar"><i id="gateBar"></i></div>
+          <p class="gh-count" id="gateCount"></p>
+          <p class="gh-note">門は目的同位体の m/z に跳んで止まり、数えてから次へ跳ぶ。全質量を掃引するスキャンはしない。</p>
+        </div>
         <div class="err" id="errBox"></div>
       </div>
       <div class="journey-map" aria-label="旅の全体マップ。各元素の現在位置">
@@ -195,17 +220,19 @@
       </section>
       <section class="card" aria-label="終点で見えるものと解説">
         <div class="plot-head" style="margin-top:0">
-          <span class="ttl" id="isoTitle">同位体パターン</span>
+          <span class="ttl">終点の主役：カウント → 濃度 → PDE</span>
           <span class="clock" id="clock"></span>
+        </div>
+        <p class="plot-foot" id="countNote" style="margin-top:2px"></p>
+        <p class="plot-foot" id="pdeNote"></p>
+        <div class="limitbar"><div class="fill" id="limitFill"></div><div class="mark" id="limitMark"></div></div>
+        <p class="plot-foot" id="limitNote"></p>
+        <div class="plot-head">
+          <span class="ttl" id="isoTitle">同位体パターン</span>
+          <span class="clock">確認用</span>
         </div>
         <canvas id="iso"></canvas>
         <p class="plot-foot" id="isoNote"></p>
-        <div class="plot-head">
-          <span class="ttl">限度値との比較（例）</span>
-        </div>
-        <p class="plot-foot" id="pdeNote" style="margin-top:2px"></p>
-        <div class="limitbar"><div class="fill" id="limitFill"></div><div class="mark" id="limitMark"></div></div>
-        <p class="plot-foot" id="limitNote"></p>
         <div class="row" style="margin-top:8px">
           <div class="lab">原子目線カメラ
             <small>原子の内側から見る</small>
@@ -246,11 +273,11 @@ var ELEMENTS={
       interference:'208 は干渉が比較的少なく、素直に測りやすい同位体。',
       intfBase:4,content:2.1,lag:0.0,
       note:'経口PDE 5 µg/day。Class 1の中でも限度が厳しい部類。同位体が4本に分かれるので、測るのは一番多い 208Pb（約52%）。'},
-  Cd:{sym:'Cd',name:'カドミウム',pde:5,target:114,hex:0x2fbfa0,css:'#159a7c',labelColor:'#a8ecd8',
+  Cd:{sym:'Cd',name:'カドミウム',pde:5,target:111,hex:0x2fbfa0,css:'#159a7c',labelColor:'#a8ecd8',
       isotopes:[[106,1.3],[108,0.9],[110,12.5],[111,12.8],[112,24.1],[113,12.2],[114,28.7],[116,7.5]],
-      interference:'114 には 114Sn（スズの同位体）が重なり、MoO+ の干渉も受ける。',
+      interference:'一番多い 114Cd には 114Sn（スズの同位体）が重なるので、定量の門は 111Cd に合わせることが多い。111 にも MoO+ の干渉は受ける。',
       intfBase:35,content:0.9,lag:-0.9,
-      note:'経口PDE 5 µg/day。同位体が8本に散らばるので、1本あたりの信号は小さくなる。114Cd が最大だが干渉も多い。'},
+      note:'経口PDE 5 µg/day。同位体が8本に散らばるので、1本あたりの信号は小さくなる。門は干渉の少ない 111Cd（約13%）に合わせる。'},
   As:{sym:'As',name:'ヒ素（無機）',pde:15,target:75,hex:0xa678e0,css:'#7c4dbd',labelColor:'#d9c2ff',
       isotopes:[[75,100]],
       interference:'75 は 40Ar35Cl+（プラズマのArと試料のClが合体）がぴったり重なる、ICP-MSの有名な干渉。',
@@ -274,12 +301,12 @@ var SCENES=[
  {id:'plasma',dur:8,nav:'プラズマ',title:'ICPプラズマ：形が消える',
   cap:'アルゴンプラズマは6000〜10000 K。分子は原子にバラバラになり、電子を1個失って元素イオンになる。主人公が元どんな化合物だったかは、ここで消える。',
   why:'プラズマの温度は太陽表面に匹敵し、ほとんどの元素が効率よく一価の陽イオンになる。分子構造の情報が消える代わりに、元素ごとに決まった m/z のイオンが得られる——これが「総量測定」になる理由。形態（無機／有機、酸化状態）は分からない。イオン化しにくい元素（Asなど）は感度が低めになる。'},
- {id:'quad',dur:11,nav:'四重極',title:'コーン→セル→四重極：同位体を選ぶ',
-  cap:'イオンはサンプリングコーンの小さな穴から真空側へ吸い込まれ、四重極で m/z が選ばれる。通れるのは目的の同位体だけ。同じ m/z の干渉イオン（赤）も一緒に通ろうとする。',
-  why:'四重極が見ているのは m/z だけ。同じ質量の干渉イオンとは区別がつかない。そこで四重極の手前にコリジョン／リアクションセルを置き、ガスとの衝突で干渉だけを弱めたり、反応でずらしたりする。Asでは酸素と反応させて 75As+ → 91AsO+ にマスシフトし、ArCl+ のいない m/z 91 で測る方法がある。条件カードでセルをオンにして、赤い干渉イオンの行方を見てみよう。'},
+ {id:'quad',dur:11,nav:'四重極',title:'コーン→セル→四重極：門が跳んで数える',
+  cap:'イオンはコーンの小さな穴から真空側へ。四重極の門は全質量を掃引せず、目的同位体の m/z に跳んで止まって数え、内標準や次の元素へ跳ぶ（ピークホッピング）。門が合っている間だけ通れる。',
+  why:'Q3Dの定量では見る同位体が決まっているので、四重極はスキャン（全質量の掃引）をしない。門を目的同位体に跳ばして一定時間数え、内標準の同位体へ跳んで数え、次の元素へ跳ぶ——ピークホッピング（SIMを高速で切り替える形）。見る質量に長く留まる分、感度も精度も出る。全質量スキャンは、未知の元素をざっと見る半定量スクリーニング用。四重極が見ているのは m/z だけ。同じ質量の干渉イオンとは区別がつかない。そこで四重極の手前にコリジョン／リアクションセルを置き、ガスとの衝突で干渉だけを弱めたり、反応でずらしたりする。Asでは酸素と反応させて 75As+ → 91AsO+ にマスシフトし、ArCl+ のいない m/z 91 で測る方法がある。条件カードでセルをオンにして、赤い干渉イオンの行方を見てみよう。'},
  {id:'det',dur:8,nav:'検出',title:'検出器：カウントして限度と比べる',
-  cap:'検出器はイオンを1個ずつ数える。同位体パターンが天然の比率と合っているかを確認し、濃度に換算して、PDEから求めた限度値と比べる。化合物の姿はもうない。',
-  why:'同位体パターンは元素の指紋。複数の同位体を測って比率が天然同位体比とずれていれば、干渉が乗っているサインになる。定量は検量線と内標準で補正し、最終的には「1日服用量あたり何µgか」に換算してPDEと比較する。終点で見えるのは元素ごとの量と、限度に対する割合だけ。'}
+  cap:'検出器は、門が合っている間に届いたイオンを1個ずつ数える。目的同位体のカウントを内標準との比で補正し、濃度に換算してPDEから求めた限度値と比べる。化合物の姿はもうない。',
+  why:'終点の主役は全質量スペクトルではなく、目的同位体のカウントと、そこから換算した濃度・PDEとの比較。同位体パターンの確認もスキャンではなく、同じ元素の同位体間を門が跳んで比率を見る。天然同位体比とずれていれば、干渉が乗っているサインになる。定量は検量線と内標準で補正し、最終的には「1日服用量あたり何µgか」に換算してPDEと比較する。終点で見えるのは元素ごとの量と、限度に対する割合だけ。'}
 ];
 var TOTAL=SCENES.reduce(function(a,s){return a+s.dur;},0);
 var STARTS=[]; (function(){var t=0;SCENES.forEach(function(s){STARTS.push(t);t+=s.dur;});})();
@@ -301,6 +328,51 @@ function interferenceLevel(){
   return state.cell?Math.round(base*0.06):base;
 }
 function shownMass(){return (state.el==='As'&&state.cell)?91:el().target;}
+/* Peak hopping: the quadrupole gate jumps between target isotopes (+ internal
+   standard) and dwells to count. It never sweeps all masses in Q3D quant. */
+function massFor(k){return (k==='As'&&state.cell)?91:ELEMENTS[k].target;}
+function gateEntry(k){
+  if(k==='Rh')return {id:'Rh',mass:103,label:'103Rh',chip:'103Rh 内標準'};
+  var m=massFor(k);
+  return {id:k,mass:m,label:m+ELEMENTS[k].sym+((k==='As'&&state.cell)?'O':''),
+          chip:m+ELEMENTS[k].sym+((k==='As'&&state.cell)?'O':'')};
+}
+function gateSequence(){
+  var seq=ORDER.filter(function(k){return k!==state.el;}).map(gateEntry);
+  seq.push(gateEntry(state.el)); seq.push(gateEntry('Rh'));
+  return seq;
+}
+/* Gate schedule synced to the journey: while the hero crosses cones/cell the
+   gate hops among the other elements; it lands on the hero isotope just
+   before the hero enters the quadrupole and dwells while it passes and is
+   counted; then it hops to the internal standard and the cycle repeats. */
+function gateAt(t){
+  var sc=sceneAt(clamp(t,0,TOTAL-0.001));
+  var others=ORDER.filter(function(k){return k!==state.el;});
+  if(sc.i===3){
+    if(sc.u<0.46){var idx=Math.min(2,Math.floor(sc.u/0.46*3));
+      return {entry:gateEntry(others[idx]),dwellU:(sc.u-idx*(0.46/3))/(0.46/3),segSec:(0.46/3)*SCENES[3].dur};}
+    if(sc.u<0.94)return {entry:gateEntry(state.el),dwellU:(sc.u-0.46)/0.48,segSec:0.48*SCENES[3].dur};
+    return {entry:gateEntry('Rh'),dwellU:(sc.u-0.94)/0.06,segSec:0.06*SCENES[3].dur};
+  }
+  if(sc.i===4){
+    if(sc.u<0.30)return {entry:gateEntry('Rh'),dwellU:sc.u/0.30,segSec:0.30*SCENES[4].dur};
+    if(sc.u<0.78)return {entry:gateEntry(state.el),dwellU:(sc.u-0.30)/0.48,segSec:0.48*SCENES[4].dur};
+    return {entry:gateEntry(others[0]),dwellU:(sc.u-0.78)/0.22,segSec:0.22*SCENES[4].dur};
+  }
+  return null;
+}
+function heroRate(){return 42000*(1-suppression()/100)*(1+interferenceLevel()/100);}
+function gateRate(entry){
+  if(entry.id==='Rh')return 85000*(1-suppression()/100);
+  if(entry.id===state.el)return heroRate();
+  return 16000+ELEMENTS[entry.id].content*4500;
+}
+function heroDwellSec(t){
+  var a=STARTS[3]+0.46*SCENES[3].dur, b=STARTS[3]+0.94*SCENES[3].dur;
+  var c=STARTS[4]+0.30*SCENES[4].dur, d=STARTS[4]+0.78*SCENES[4].dur;
+  return clamp(t-a,0,b-a)+clamp(t-c,0,d-c);
+}
 
 /* ---------- three.js setup (旅シリーズ共通) ---------- */
 var canvas=document.getElementById('gl');
@@ -608,10 +680,13 @@ scene.add(cellGasPts);
 
 /* ---------- station 4c: quadrupole (同型) ---------- */
 var QUAD={x0:26.4,x1:36.2,r:1.42};
+var quadRodMats=[],gateLabel3d;
 (function buildQuad(){
   var g=new THREE.Group();
   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(s,idx){
-    var rod=cylX(0.56,QUAD.x1-QUAD.x0,idx%2?STEEL:mat(0xcfd9e4,0.28,0.55),36);
+    var rm=mat(idx%2?0xb9c4cf:0xcfd9e4,0.3,0.55);
+    quadRodMats.push(rm);
+    var rod=cylX(0.56,QUAD.x1-QUAD.x0,rm,36);
     rod.position.set((QUAD.x0+QUAD.x1)/2,s[0]*QUAD.r*0.72,s[1]*QUAD.r*0.72);
     rod.castShadow=true; g.add(rod);
   });
@@ -620,6 +695,8 @@ var QUAD={x0:26.4,x1:36.2,r:1.42};
     ring.rotation.y=Math.PI/2; ring.position.x=x; g.add(ring);
   });
   var lab=labelSprite('四重極','#7fd4ee',0.9); lab.position.set(31.3,3.5,0); g.add(lab);
+  gateLabel3d=labelSprite('門：ピークホッピング','#ffd9a0',0.95);
+  gateLabel3d.position.set(31.3,4.75,0); g.add(gateLabel3d);
   scene.add(g);
   stand(28.5,2.4); stand(34.5,2.4);
 })();
@@ -743,6 +820,7 @@ var intfIons=[];
   }
 })();
 function updateIntf(time){
+  var gate=gateAt(state.t);
   var n=Math.round(interferenceLevel()/8); /* visible count follows the model */
   if(!state.cell)n=Math.max(n,Math.round(el().intfBase/8));
   intfIons.forEach(function(ion,i){
@@ -758,6 +836,11 @@ function updateIntf(time){
       var k=smooth(CELL.x0+0.4,CELL.x1,x);
       y+=ion.lane*k*2.6; z+=ion.lane*k*1.4;
       fade=1-smooth(CELL.x0+1.6,CELL.x1+0.6,x);
+    }
+    if(gate&&gate.entry.id!==state.el&&x>QUAD.x0){
+      /* same m/z as the hero, but the gate is elsewhere: ejected, not counted */
+      var gk=smooth(QUAD.x0,QUAD.x0+5.5,x);
+      y+=ion.lane*gk*2.4; fade*=1-gk*0.9;
     }
     ion.grp.position.set(x,y,z);
     ion.core.material.opacity=0.95*fade;
@@ -905,7 +988,7 @@ function drawIso(){
 function renderResults(){
   var e=el();
   document.getElementById('speciesNote').textContent=e.note+
-    ' プラズマを通れば、元の化合物の形は消えて '+e.target+e.sym+'⁺ になる。形態は分からず、元素の総量だけが見える。';
+    ' プラズマを通れば、元の化合物の形は消えて '+ionLabel()+' になる。形態は分からず、元素の総量だけが見える。';
   ORDER.forEach(function(k){
     speciesBtnMap[k].classList.toggle('on',k===state.el);
   });
@@ -923,6 +1006,10 @@ function renderResults(){
     ' 天然同位体比とずれていれば、干渉が乗っているサイン。';
   var apparent=e.content*(1+intf/100)*(1-suppression()/100);
   var pct=apparent/e.pde*100;
+  document.getElementById('countNote').innerHTML=
+    '門は <b>m/z '+shownMass()+'（'+ionLabel()+'）</b> に跳んで止まり、約 <b>'+
+    Math.round(heroRate()).toLocaleString()+' cps</b> でカウントが溜まる。'+
+    '内標準 103Rh へも跳んで数え、その比で信号の揺れを補正する。';
   document.getElementById('pdeNote').innerHTML=
     '経口PDE（代表値）<b>'+e.pde+' µg/day</b>。1日服用量1 gと仮定すると濃度限度は <b>'+e.pde+' µg/g</b>。'+
     'この試料の含有量（例）は '+e.content+' µg/g。';
@@ -1106,6 +1193,50 @@ function updateMap(){
   }
 }
 
+/* ---------- gate HUD (peak hopping readout) ---------- */
+var gateChipKey='',gateChipEls={},gateShownId='';
+function updateGate(sceneIdx){
+  var hud=$('gateHud'),gate=gateAt(state.t);
+  hud.classList.toggle('show',!!gate);
+  if(!gate){$('clock').textContent='';return;}
+  var key=state.el+'|'+(state.cell?'1':'0');
+  if(key!==gateChipKey){
+    gateChipKey=key;gateChipEls={};
+    var box=$('gateChips');box.innerHTML='';
+    gateSequence().forEach(function(e){
+      var sp=document.createElement('span');
+      sp.textContent=e.chip;
+      if(e.id==='Rh')sp.className='rh';
+      box.appendChild(sp);gateChipEls[e.id]=sp;
+    });
+    gateShownId='';
+  }
+  var e=gate.entry;
+  if(e.id!==gateShownId){
+    gateShownId=e.id;
+    Object.keys(gateChipEls).forEach(function(k){
+      gateChipEls[k].classList.toggle('on',k===e.id);
+    });
+    var heroDwell=e.id===state.el;
+    gateLabel3d.userData.redraw('門 m/z '+e.mass+'（'+e.label+'を数えてる）',
+      heroDwell?'#ffd9a0':(e.id==='Rh'?'#a8ecd8':'#7fd4ee'));
+    quadRodMats.forEach(function(m){
+      m.emissive=new THREE.Color(heroDwell?0x5a3800:(e.id==='Rh'?0x0d3a22:0x0d2f3f));
+    });
+  }
+  $('gateNow').textContent='いま m/z '+e.mass;
+  $('gateBar').style.width=Math.round(clamp(gate.dwellU,0,1)*100)+'%';
+  $('gateBar').style.background=e.id===state.el?'#f0a83c':(e.id==='Rh'?'#3ecf7a':'#53c8f0');
+  if(e.id===state.el){
+    $('gateCount').innerHTML=e.label+'⁺ のカウント累計 <b>'+
+      Math.round(heroRate()*heroDwellSec(state.t)).toLocaleString()+'</b>（内標準比で補正）';
+  }else{
+    $('gateCount').innerHTML=e.label+(e.id==='Rh'?'（内標準）':'')+' を数えてる… <b>'+
+      Math.round(gateRate(e)*gate.dwellU*gate.segSec).toLocaleString()+'</b> カウント';
+  }
+  $('clock').textContent=sceneIdx===4?'門 m/z '+e.mass+' でカウント中':'';
+}
+
 /* ---------- main loop ---------- */
 function resize(){
   var w=canvas.clientWidth,h=canvas.clientHeight;
@@ -1136,8 +1267,6 @@ function frame(now){
   detGlow.material.opacity=detFlash*0.85;
   var gs=3+detFlash*3.4;detGlow.scale.set(gs,gs,1);
   detLight.intensity=detFlash*60;
-  $('clock').textContent=hp.scene===4?
-    'カウント中… '+Math.round(42000*(1-suppression()/100)*(1+interferenceLevel()/100)*smooth(0,0.9,hp.u)).toLocaleString()+' cps':'';
 
   hero.position.copy(hp.pos);
   var explode=explodeAt(state.t);
@@ -1178,7 +1307,17 @@ function frame(now){
     c.grp.visible=true;
     var cp=posAt(state.t+ELEMENTS[k].lag,elapsed+ORDER.indexOf(k));
     var laneY=(ORDER.indexOf(k)-1.5)*0.55;
-    c.grp.position.set(cp.pos.x,cp.pos.y+laneY+0.95,cp.pos.z-1.7);
+    var gy=cp.pos.y+laneY+0.95,gOp=0.92;
+    var gate=gateAt(state.t);
+    if(gate&&cp.pos.x>QUAD.x0&&gate.entry.id!==k){
+      /* gate is on another mass: this ion is ejected in the quadrupole */
+      var gk=smooth(QUAD.x0,QUAD.x0+5.5,cp.pos.x);
+      gy+=(laneY>=0?1:-1)*gk*2.3; gOp=0.92*(1-gk*0.88);
+    }
+    c.grp.position.set(cp.pos.x,gy,cp.pos.z-1.7);
+    c.core.material.opacity=gOp;
+    c.ring.material.opacity=0.85*(gOp/0.92);
+    c.lab.material.opacity=gOp/0.92;
     c.ring.rotation.z=elapsed*0.8;
     c.lab.visible=!state.pov;
   });
@@ -1197,6 +1336,7 @@ function frame(now){
   });
 
   updateMap();
+  updateGate(hp.scene);
   updateIntf(elapsed);
   updateParticles(elapsed);
 
