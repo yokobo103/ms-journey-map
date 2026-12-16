@@ -59,6 +59,9 @@
       button, select, input[type="range"] { min-height: 2.25rem; font: inherit; }
       .app { max-width: 1240px; margin: 0 auto; padding: 14px 14px 8px; }
 
+      .backbar { position: sticky; top: 0; z-index: 50; padding: 6px 0 8px; margin: -6px 0 4px; background: var(--bg); }
+      .back-link { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font-size: 0.88rem; font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
+      .back-link:hover, .back-link:focus-visible { border-color: var(--accent); color: var(--accent-strong); }
       .page-title { font-size: 1.4rem; font-weight: 900; margin: 0 2px 4px; letter-spacing: 0.01em; }
       .lead { font-size: 1.02rem; margin: 2px 2px 12px; max-width: 62em; }
       .lead strong { color: var(--accent-strong); }
@@ -258,6 +261,7 @@
   <body>
     <div id="errbox" role="alert"></div>
     <div class="app">
+      <div class="backbar"><a class="back-link" href="../">← 旅マップに戻る</a></div>
       <h1 class="page-title">ICPって何を見てる？</h1>
       <p class="lead">
         コイルに触れてもいないアルゴンガスが、なぜ約1万Kで燃え続けられるのか。鍵は<button class="term" type="button" data-term="coupling">誘導結合</button>——磁場が電子を振り回し、電子の雪崩が<button class="term" type="button" data-term="plasma">プラズマ</button>を支え続ける。試料の霧はその中を旅しながら姿を変え、最後にイオンとして数えられるか、光として見られるかが分かれる。まず色分けした流れを1本ずつ追うと、どこから何が入ってどこへ抜けるかが見えてくる。

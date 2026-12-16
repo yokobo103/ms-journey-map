@@ -37,6 +37,9 @@
   }
   button{min-height:2.25rem;font-family:inherit;cursor:pointer}
   .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 28px}
+  .backbar{position:sticky;top:0;z-index:30;margin:-14px -14px 12px;padding:10px 14px;background:var(--bg)}
+  .backbar a{display:inline-flex;align-items:center;min-height:2.25rem;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--accent);font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
+  .backbar a:hover{border-color:var(--accent)}
 
   /* ---------- top strip: sample + verdict ---------- */
   .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:12px}
@@ -154,6 +157,7 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="backbar" aria-label="戻り導線"><a href="../">← 旅マップに戻る</a></nav>
 
   <div class="topbar">
     <section class="sample" aria-label="試料">
