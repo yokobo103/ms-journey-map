@@ -31,9 +31,26 @@
   }
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:2.25rem}
   .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 20px}
-  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:2px 0 12px}
+  .topnav{
+    position:sticky;top:10px;z-index:30;display:flex;align-items:center;gap:12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow);padding:5px 8px 5px 5px;margin:0 0 14px;
+  }
+  .topnav .back{
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;
+    background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;
+    text-decoration:none;border-radius:999px;padding:9px 18px;white-space:nowrap;
+  }
+  .topnav .back:hover{text-decoration:underline}
+  .topnav .route{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap;padding-right:10px}
+  .topnav a:focus-visible,.next-link:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin:2px 0 12px}
   header.top h1{font-size:clamp(20px,3.4vw,28px);margin:0;letter-spacing:.02em}
-  header.top p{margin:0;color:var(--muted);font-size:13.5px}
+  header.top p{margin:0;color:var(--ink);font-size:14.5px;line-height:1.65;max-width:840px}
+  .takeaway-label{
+    display:inline-block;background:var(--chip);color:var(--accent);font-weight:700;
+    font-size:12px;border-radius:999px;padding:3px 10px;margin-right:8px;vertical-align:2px;white-space:nowrap;
+  }
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
   @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
 
@@ -153,6 +170,25 @@
   #cePlot,#chrom{display:block;width:100%;height:170px;margin-top:4px}
   #chrom{height:185px}
   .plot-foot{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
+  details.spill .species-note{margin:0;padding:0 2px 12px}
+  .next-steps{
+    margin-top:14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--shadow);padding:16px;
+  }
+  .next-steps h2{margin:0 0 12px;font-size:15px}
+  .next-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+  @media (max-width:700px){.next-grid{grid-template-columns:minmax(0,1fr)}}
+  .next-link{
+    display:block;border-radius:14px;padding:15px 18px;min-height:76px;
+    text-decoration:none;color:var(--ink);background:var(--chip);
+  }
+  .next-link .kind{display:block;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
+  .next-link .ttl{display:block;font-size:17px;font-weight:700;line-height:1.4}
+  .next-link .desc{display:block;font-size:13px;line-height:1.6;color:var(--muted);margin-top:4px}
+  .next-link.primary{background:var(--accent);color:var(--accent-ink)}
+  .next-link.primary .kind{color:var(--accent-ink);opacity:.85}
+  .next-link.primary .desc{color:var(--accent-ink);opacity:.88}
+  .next-link:hover .ttl{text-decoration:underline}
   footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted)}
   footer a{color:var(--muted);text-decoration:none;padding:8px 4px;display:inline-block}
   footer a:hover{text-decoration:underline}
@@ -160,9 +196,14 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="topnav" aria-label="旅の導線">
+    <a class="back" href="../">← 旅マップに戻る</a>
+    <span class="route">LC-ESI-MS/MS</span>
+  </nav>
+
   <header class="top">
     <h1>薬物の旅</h1>
-    <p>代謝物分子1個に乗って、親薬物と血漿マトリックスの中から LC → ESI → Q1 → 衝突 → Q3 を通り抜ける（LC-ESI-MS/MS）</p>
+    <p><span class="takeaway-label">終点で言える一文</span>保持時間・前駆イオン・プロダクトイオンの三つがそろって、はじめて代謝物だけを数えられる。</p>
   </header>
 
   <div class="layout">
@@ -200,13 +241,16 @@
         <h3>どの代謝物に乗る？</h3>
         <div class="species" id="speciesBtns"></div>
         <p class="species-feature" id="speciesFeature"></p>
-        <p class="species-note" id="speciesNote"></p>
+        <details class="spill">
+          <summary>こぼれ話：この代謝物について</summary>
+          <p class="species-note" id="speciesNote"></p>
+        </details>
       </section>
 
       <section class="card" aria-label="条件とプロダクトイオン強度">
         <div class="row" style="padding-top:0">
           <div class="lab">コリジョンエネルギー
-            <small>衝突セルでどれだけ強くぶつけるか</small>
+            <small>特徴：弱すぎると素通り、強すぎると粉々になる</small>
           </div>
           <span class="val" id="ceVal">25 eV</span>
         </div>
@@ -214,7 +258,7 @@
         <div class="ce-scale"><span>弱い 5</span><span>60 強い</span></div>
         <div class="row">
           <div class="lab">マトリックス干渉
-            <small>共溶出する血漿成分が多い状態</small>
+            <small>特徴：オンにすると、量が同じでも信号が落ちる</small>
           </div>
           <button class="toggle" id="matrixBtn" type="button" aria-pressed="false">オフ</button>
         </div>
@@ -223,7 +267,7 @@
           <span class="clock" id="ceClock"></span>
         </div>
         <canvas id="cePlot"></canvas>
-        <p class="plot-foot">横軸はコリジョンエネルギー、縦軸は Q3 を抜けるプロダクトイオンの量。丸が今の設定。数値は代表値。</p>
+        <p class="plot-foot">丸が今の設定。数値は代表値。</p>
       </section>
 
       <section class="card" aria-label="MRMクロマトグラムと解説">
@@ -244,7 +288,7 @@
           <p id="whyText"></p>
         </div>
         <details class="spill">
-          <summary>こぼれ話</summary>
+          <summary>こぼれ話：代謝物とMRMの裏側</summary>
           <div class="spill-body">
             <p><b>なぜ代謝物を測るのか</b>　薬の効き目や体の負担は、親薬物の量だけでは決まらない。代謝の速さには個人差（酵素の遺伝型、肝機能、併用薬）があって、代謝物と親の比を見ると「この人の体で代謝がどれだけ進んでいるか」が読める。活性代謝物が効く薬では代謝物こそが本体だし、毒性代謝物の経路を追うときも代謝物が主役になる。</p>
             <p><b>アセトアミノフェンの代謝地図</b>　大半はグルクロン酸抱合と硫酸抱合で水に溶けやすくされて尿へ出ていく。少量はCYPで毒性の強いNAPQIになり、通常はグルタチオン抱合で解毒される。過量服薬で解毒が追いつかなくなると肝障害につながるので、血中濃度と代謝物の姿がそのまま治療方針の材料になる。</p>
@@ -256,6 +300,22 @@
       </section>
     </div>
   </div>
+
+  <section class="next-steps" aria-label="終点の先">
+    <h2>終点の先</h2>
+    <div class="next-grid">
+      <a class="next-link primary" href="../tanpakuzhi-nolv/">
+        <span class="kind">次の旅</span>
+        <span class="ttl">次はタンパク質の旅 →</span>
+        <span class="desc">MALDI-TOFで、大きなタンパク質がどう飛んで測られるかを見る。</span>
+      </a>
+      <a class="next-link" href="../ce-rifang-tutehe-wojian-teru/">
+        <span class="kind">原理の部屋</span>
+        <span class="ttl">測り方って何を見てる？ →</span>
+        <span class="desc">スキャン・SIM・MRM。門の開け方で、見えるものが変わる。</span>
+      </a>
+    </div>
+  </section>
 
   <footer><a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a></footer>
 </div>
@@ -1266,7 +1326,7 @@ function drawChrom(tc){
   g.fillStyle=col; g.textAlign='center'; g.font='700 11.5px sans-serif';
   g.fillText('保持時間 '+s.ret.toFixed(1)+' 分',X(s.ret),T+2);
   $('clock').textContent=tc.toFixed(1)+' 分';
-  $('chromFoot').textContent='灰色は全イオン（TIC）。破線は親薬物の山で、TICには出るが代謝物のMRMには出ない。実線の山が MRM '+s.precursor+' → '+s.product+' で見た「'+s.name+'だけ」のピーク。'+(s.conv>0?'イオン源で親に戻った分はこの時刻に親のチャンネルへ紛れ込むが、親本来の時刻とずれているので見分けられる。':'親と保持時間が近いのでLCだけでは分かれ切らず、Q1・Q3の二重の鍵で見分けている。')+'保持時間・m/z は代表値。';
+  $('chromFoot').textContent='実線が MRM '+s.precursor+' → '+s.product+' のピーク。灰色はTIC、破線は親薬物。保持時間・m/z は代表値。';
 }
 
 /* ---------- UI ---------- */

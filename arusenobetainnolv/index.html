@@ -31,9 +31,19 @@
   }
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:2.25rem}
   .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 20px}
-  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:2px 0 12px}
+  .route-nav{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .route-nav a{
+    display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:var(--shadow);
+  }
+  .route-nav a:hover{border-color:var(--accent);color:var(--accent)}
+  .route-nav .here{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:2px 0 6px}
   header.top h1{font-size:clamp(20px,3.4vw,28px);margin:0;letter-spacing:.02em}
   header.top p{margin:0;color:var(--muted);font-size:13.5px}
+  .takeaway{margin:0 0 14px;font-size:15px;line-height:1.65;font-weight:700}
+  .takeaway span{color:var(--accent)}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
   @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 
@@ -138,6 +148,30 @@
   .chrom-head .clock{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   #chrom{display:block;width:100%;height:210px;margin-top:6px}
   .chrom-foot{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
+  details.kobore{margin-top:10px}
+  details.kobore summary{
+    cursor:pointer;list-style:none;background:var(--chip);border-radius:12px;
+    padding:11px 14px;font-weight:700;font-size:13.5px;min-height:44px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  details.kobore summary::-webkit-details-marker{display:none}
+  details.kobore summary::after{content:"＋";color:var(--muted);font-weight:700}
+  details.kobore[open] summary::after{content:"−"}
+  details.kobore .species-note{margin:10px 2px 0}
+  .next-routes{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+  .next-routes h2{margin:0 0 4px;font-size:16px}
+  .next-routes>p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.6}
+  .next-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:640px){.next-list{grid-template-columns:1fr}}
+  .next-list a{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-height:56px;
+    color:var(--ink);text-decoration:none;background:var(--bg);
+  }
+  .next-list a:hover{border-color:var(--accent)}
+  .next-list small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+  .next-list b{font-size:14.5px;line-height:1.4}
+  .next-list .arrow{color:var(--accent);font-size:18px;font-weight:700;flex:0 0 auto}
   footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted)}
   footer a{color:var(--muted);text-decoration:none;padding:8px 4px;display:inline-block}
   footer a:hover{text-decoration:underline}
@@ -145,10 +179,15 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="route-nav" aria-label="旅の導線">
+    <a href="../">← 旅マップに戻る</a>
+    <span class="here">LC → ICP → 四重極MS</span>
+  </nav>
   <header class="top">
     <h1>アルセノベタインの旅</h1>
     <p>1個の分子に乗って、LC → ICP → MS を通り抜ける</p>
   </header>
+  <p class="takeaway">終点で言える一文：<span>LCで形態を分けてからプラズマで壊す</span>から、同じヒ素でも山の位置で形態が分かる。</p>
 
   <div class="layout">
     <section class="stage-card" aria-label="3Dの旅">
@@ -184,7 +223,10 @@
       <section class="card" aria-label="乗る分子">
         <h3>どの分子に乗る？</h3>
         <div class="species" id="speciesBtns"></div>
-        <p class="species-note" id="speciesNote"></p>
+        <details class="kobore">
+          <summary>こぼれ話：この形態のこと</summary>
+          <p class="species-note" id="speciesNote"></p>
+        </details>
       </section>
 
       <section class="card" aria-label="条件">
@@ -216,6 +258,21 @@
       </section>
     </div>
   </div>
+
+  <section class="next-routes" aria-label="次の行き先">
+    <h2>旅の続き</h2>
+    <p>分けてから壊す旅の次は、壊して指紋を見る旅へ。干渉をかわす裏技も置いておく。</p>
+    <div class="next-list">
+      <a href="../kahueinnolv/">
+        <span><small>次の旅</small><b>カフェインの旅</b></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="../75-91-masusihutonoli-ji/">
+        <span><small>関連する原理の部屋</small><b>75→91 マスシフトの裏技</b></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
 
   <footer><a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a></footer>
 </div>

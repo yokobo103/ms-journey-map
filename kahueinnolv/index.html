@@ -31,9 +31,26 @@
   }
   button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:2.25rem}
   .wrap{max-width:1240px;margin:0 auto;padding:14px 16px 20px}
-  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:2px 0 12px}
+  .topnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 10px}
+  .back-link{
+    display:inline-flex;align-items:center;min-height:40px;padding:7px 15px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:var(--shadow);
+  }
+  .back-link:hover{border-color:var(--accent);color:var(--accent)}
+  .route-tag{font-size:12.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+  header.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:2px 0 10px}
   header.top h1{font-size:clamp(20px,3.4vw,28px);margin:0;letter-spacing:.02em}
   header.top p{margin:0;color:var(--muted);font-size:13.5px}
+  .takeaway{
+    margin:0 0 14px;padding:11px 16px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.65;
+  }
+  .takeaway span{
+    display:inline-block;margin-right:10px;padding:2px 10px;border-radius:999px;
+    background:var(--chip);color:var(--accent);font-size:11.5px;font-weight:700;letter-spacing:.06em;
+    vertical-align:1px;white-space:nowrap;
+  }
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
   @media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
 
@@ -113,7 +130,16 @@
   .species button .fm{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .species button.on{outline:2px solid var(--sp,var(--amber));outline-offset:-2px;background:var(--panel)}
   .species .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--sp,#888)}
-  .species-note{margin:9px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .kobore{margin-top:9px}
+  .kobore summary{
+    cursor:pointer;list-style:none;display:inline-flex;align-items:center;min-height:36px;
+    padding:5px 13px;border-radius:999px;background:var(--chip);
+    font-size:12.5px;font-weight:700;color:var(--muted);
+  }
+  .kobore summary::-webkit-details-marker{display:none}
+  .kobore summary::after{content:"＋";margin-left:7px;color:var(--accent)}
+  .kobore[open] summary::after{content:"－"}
+  .species-note{margin:8px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.65}
   .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
   .row + .row{border-top:1px solid var(--line)}
   .row .lab{font-size:14px}
@@ -136,6 +162,16 @@
   #spec,#chrom{display:block;width:100%;height:190px;margin-top:4px}
   #chrom{height:180px}
   .plot-foot{margin:6px 2px 0;font-size:12px;color:var(--muted);line-height:1.6}
+  .next-links{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:640px){.next-links{grid-template-columns:1fr}}
+  .next-link{
+    display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:15px 18px;text-decoration:none;color:var(--ink);
+  }
+  .next-link:hover{border-color:var(--accent)}
+  .next-link .nl-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--accent);margin-bottom:5px}
+  .next-link .nl-title{display:block;font-size:17px;font-weight:700;line-height:1.4}
+  .next-link .nl-sub{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.55}
   footer{margin-top:16px;text-align:center;font-size:12px;color:var(--muted)}
   footer a{color:var(--muted);text-decoration:none;padding:8px 4px;display:inline-block}
   footer a:hover{text-decoration:underline}
@@ -143,10 +179,15 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="topnav" aria-label="旅マップへの導線">
+    <a class="back-link" href="../">← 旅マップに戻る</a>
+    <span class="route-tag">GC → EI → 四重極MS</span>
+  </nav>
   <header class="top">
     <h1>カフェインの旅</h1>
     <p>1個の分子に乗って、GC → EI → MS を通り抜ける</p>
   </header>
+  <p class="takeaway"><span>終点で言える一文</span>GCは「何分に出てきたか」、EI-MSは「どう割れたか」。この2つがそろうと、成分が分かる。</p>
 
   <div class="layout">
     <section class="stage-card" aria-label="3Dの旅">
@@ -182,7 +223,10 @@
       <section class="card" aria-label="乗る分子">
         <h3>どの分子に乗る？</h3>
         <div class="species" id="speciesBtns"></div>
-        <p class="species-note" id="speciesNote"></p>
+        <details class="kobore">
+          <summary>こぼれ話</summary>
+          <p class="species-note" id="speciesNote"></p>
+        </details>
       </section>
 
       <section class="card" aria-label="条件とマススペクトル">
@@ -232,6 +276,19 @@
       </section>
     </div>
   </div>
+
+  <nav class="next-links" aria-label="旅のつづき">
+    <a class="next-link" href="../yao-wu-nolv/">
+      <span class="nl-label">次の旅</span>
+      <span class="nl-title">次は代謝物の旅 →</span>
+      <span class="nl-sub">LC-ESI-MS/MSの旅へ進む</span>
+    </a>
+    <a class="next-link" href="../si-zhong-ji-mstutehe-wojian-teru/">
+      <span class="nl-label">原理の部屋</span>
+      <span class="nl-title">四重極MSって何を見てる？ →</span>
+      <span class="nl-sub">門が通す m/z の仕組みをじっくり見る</span>
+    </a>
+  </nav>
 
   <footer><a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a></footer>
 </div>
