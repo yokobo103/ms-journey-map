@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>MSって何を見てる？ — 組み合わせ実験室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7; --panel:#ffffff; --panel2:#f4f7fb; --ink:#16233a; --sub:#5a6b84;
+    --line:#d5deea; --accent:#0e7cc4; --accent-soft:#e1f0fa;
+    --ok:#0a8a5f; --ok-soft:#e2f4ec; --warn:#b06f00; --warn-soft:#fdf0d8;
+    --bad:#c93a3a; --bad-soft:#fbe7e7;
+    --stage-bg:#dfe9f4; --stage-floor:#c9d8ea; --mod:#ffffff; --mod-edge:#9db4cc;
+    --shadow:0 10px 28px rgba(22,45,80,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1220; --panel:#131e31; --panel2:#0f1929; --ink:#e6eef8; --sub:#93a7c2;
+      --line:#263650; --accent:#3fb2f2; --accent-soft:#14304a;
+      --ok:#2fce97; --ok-soft:#0f2f26; --warn:#f0b34a; --warn-soft:#33270e;
+      --bad:#ff7a7a; --bad-soft:#3a1717;
+      --stage-bg:#0e1930; --stage-floor:#16263f; --mod:#1a2a44; --mod-edge:#3a5578;
+      --shadow:0 10px 28px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{min-height:2.25rem;font-family:inherit;cursor:pointer}
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 28px}
+  .backbar{position:sticky;top:0;z-index:30;margin:-14px -14px 12px;padding:10px 14px;background:var(--bg)}
+  .backbar a{display:inline-flex;align-items:center;min-height:2.25rem;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--accent);font-size:13.5px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
+  .backbar a:hover{border-color:var(--accent)}
+
+  /* ---------- top strip: sample + verdict ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:12px}
+  .sample{
+    flex:1 1 320px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);
+  }
+  .sample .mol{flex:0 0 auto}
+  .sample h1{font-size:15px;margin:0 0 2px;font-weight:900;letter-spacing:.02em}
+  .sample p{margin:0;font-size:12.5px;color:var(--sub);line-height:1.55}
+  .sample .formula{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600}
+  .verdict{
+    flex:1 1 320px;border-radius:14px;padding:10px 14px;border:1px solid var(--line);
+    background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;gap:2px;
+  }
+  .verdict .combo{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:clamp(17px,3.4vw,23px);letter-spacing:.01em}
+  .verdict .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-weight:900;font-size:13px;padding:3px 12px;border-radius:999px;white-space:nowrap}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.bad{background:var(--bad-soft);color:var(--bad)}
+  .verdict .alias{font-size:12.5px;color:var(--sub)}
+  .why-btn{
+    margin-left:auto;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:999px;padding:6px 16px;font-weight:700;font-size:13px;
+  }
+  .why-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .why{
+    display:none;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 16px;font-size:14px;line-height:1.75;box-shadow:var(--shadow);
+  }
+  .why.open{display:block}
+  .why p{margin:0 0 8px}
+  .why p:last-child{margin-bottom:0}
+  .why .k{font-weight:900}
+  .why .see{color:var(--accent);font-weight:700}
+
+  /* ---------- stage + spectrum ---------- */
+  .stage-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;margin-bottom:12px}
+  .stage-card,.spec-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .stage-card canvas{display:block;width:100%;height:auto}
+  .spec-card{display:flex;flex-direction:column}
+  .spec-head{padding:10px 14px 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .spec-head h2{font-size:14px;margin:0;font-weight:900}
+  .spec-head span{font-size:11.5px;color:var(--sub)}
+  .spec-card canvas{display:block;width:100%;height:auto;flex:1}
+  .spec-note{padding:2px 14px 12px;font-size:12px;color:var(--sub);line-height:1.6;min-height:2.2em}
+
+  /* ---------- shelves ---------- */
+  .presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
+  .presets .lbl{font-size:12.5px;font-weight:700;color:var(--sub)}
+  .chip{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+    padding:6px 14px;font-size:13px;font-weight:700;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.break{border-style:dashed}
+  .cases{margin:2px 0 12px}
+  .cases h2{font-size:14px;font-weight:900;margin:0 2px 8px}
+  .cases h2 span{font-weight:700;color:var(--sub);font-size:12px;margin-left:8px}
+  .case-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .case{
+    text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);
+  }
+  .case:hover{border-color:var(--accent)}
+  .case.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .case .t{font-weight:900;font-size:14px;line-height:1.35}
+  .case .c{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:600;margin:3px 0 5px}
+  .case .d{font-size:12px;color:var(--sub);line-height:1.6}
+  @media (max-width:900px){.case-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:420px){.case-grid{grid-template-columns:1fr}}
+  .shelves{display:grid;grid-template-columns:1fr 1.35fr 1.35fr;gap:12px;align-items:start}
+  .shelf{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  .shelf h2{margin:0 2px 2px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .shelf h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;
+    background:var(--accent);color:#fff;font-size:13px;font-weight:900;flex:0 0 auto;
+  }
+  .shelf .hint{margin:0 2px 10px;font-size:12px;color:var(--sub);line-height:1.55}
+  .blocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .shelf.sep .blocks{grid-template-columns:1fr}
+  .block{
+    text-align:left;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+    border-radius:12px;padding:9px 11px 8px;transition:border-color .15s, background .15s;
+  }
+  .block:hover{border-color:var(--accent)}
+  .block.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .block .name{font-weight:900;font-size:15px;line-height:1.25}
+  .block .name small{font-weight:700;font-size:11px;color:var(--sub);margin-left:5px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+  .block.sel .tag{border-color:var(--accent);color:var(--accent)}
+  .meter{display:flex;align-items:center;gap:3px;margin-top:7px;font-size:10.5px;color:var(--sub);font-weight:700}
+  .meter .seg{width:16px;height:5px;border-radius:3px;background:var(--line)}
+  .meter .seg.on{background:var(--warn)}
+  .meter .seg.on.hot{background:var(--bad)}
+  .shelf .door{margin:10px 2px 0;font-size:11.5px;color:var(--sub);line-height:1.6}
+  .shelf .door b{color:var(--ink)}
+
+  footer{margin-top:18px;text-align:center;font-size:12px;color:var(--sub);line-height:1.9}
+  footer a{color:var(--sub);text-decoration:none;padding:8px 4px;display:inline-block}
+  footer a:hover{color:var(--accent)}
+
+  @media (max-width:900px){
+    .stage-grid{grid-template-columns:1fr}
+    .shelves{grid-template-columns:1fr}
+    .shelf.sep .blocks{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:420px){
+    .blocks{grid-template-columns:1fr 1fr}
+    .block .name{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="backbar" aria-label="戻り導線"><a href="../">← 旅マップに戻る</a></nav>
+
+  <div class="topbar">
+    <section class="sample" aria-label="試料">
+      <svg class="mol" width="74" height="56" viewBox="0 0 74 56" aria-hidden="true">
+        <g stroke="var(--sub)" stroke-width="2" fill="none">
+          <polygon points="18,10 32,18 32,34 18,42 4,34 4,18" />
+          <circle cx="18" cy="26" r="7" stroke-dasharray="3 3"/>
+          <line x1="32" y1="26" x2="46" y2="26"/>
+          <line x1="46" y1="26" x2="56" y2="16"/>
+          <line x1="46" y1="26" x2="56" y2="36"/>
+        </g>
+        <circle cx="46" cy="26" r="5" fill="#3fb2f2"/>
+        <circle cx="58" cy="14" r="5" fill="#e05555"/>
+        <circle cx="58" cy="38" r="5" fill="#3fb2f2"/>
+        <circle cx="70" cy="26" r="4" fill="#8a97a8"/>
+      </svg>
+      <div>
+        <h1 id="sampleTitle">試料：分子量 302 の薬らしい分子</h1>
+        <p id="sampleDesc"><span class="formula">C₁₆H₁₈N₂O₄</span>（M = 302）。同じ試料でも、組み合わせで「見えるもの」が変わる。</p>
+      </div>
+    </section>
+
+    <section class="verdict" aria-label="組み合わせ判定">
+      <div class="row">
+        <span class="combo" id="comboName">LC-ESI-MS/MS</span>
+        <span class="badge ok" id="verdictBadge">成立</span>
+        <button class="why-btn" id="whyBtn" aria-expanded="false">なぜ？</button>
+      </div>
+      <div class="alias" id="comboAlias"></div>
+    </section>
+
+    <section class="why" id="whyPanel" aria-label="解説"></section>
+  </div>
+
+  <div class="stage-grid">
+    <section class="stage-card" aria-label="装置の舞台">
+      <canvas id="stage" width="1120" height="470"></canvas>
+    </section>
+    <section class="spec-card" aria-label="マススペクトル">
+      <div class="spec-head"><h2>マススペクトル</h2><span id="specSub"></span></div>
+      <canvas id="spec" width="640" height="430"></canvas>
+      <p class="spec-note" id="specNote"></p>
+    </section>
+  </div>
+
+  <section class="cases" aria-label="事例プリセット">
+    <h2>事例から入る<span>ワンタップで3ブロックと試料がセットされる。あとは自由に組み替えてよい</span></h2>
+    <div class="case-grid" id="caseGrid"></div>
+  </section>
+
+  <nav class="presets" aria-label="あえて壊す組み合わせ">
+    <span class="lbl">あえて壊す：</span>
+    <button class="chip break" data-preset="gc,esi,quad">GC×ESI</button>
+    <button class="chip break" data-preset="lc,ei,quad">LC×EI</button>
+    <button class="chip break" data-preset="none,maldi,quad">MALDI×四重極（不利）</button>
+  </nav>
+
+  <div class="shelves">
+    <section class="shelf sep" aria-label="分離の棚">
+      <h2><span class="num">1</span>分離</h2>
+      <p class="hint">混ざった試料を、時間で分けてから送り出す。</p>
+      <div class="blocks" id="shelfSep"></div>
+      <p class="door">LCの内部は <b>「分子の旅」</b> で歩ける。</p>
+    </section>
+
+    <section class="shelf" aria-label="イオン化の棚">
+      <h2><span class="num">2</span>イオン化</h2>
+      <p class="hint">中性の分子は見えない。電荷を持たせて初めてMSに映る。壊し方の強さが、見える姿を決める。</p>
+      <div class="blocks" id="shelfIon"></div>
+      <p class="door">ICPの内部は <b>「ICPって何を見てる？」</b> で点火できる。</p>
+    </section>
+
+    <section class="shelf" aria-label="質量分離の棚">
+      <h2><span class="num">3</span>質量分離</h2>
+      <p class="hint">イオンを m/z（質量÷電荷）で分けて数える。</p>
+      <div class="blocks" id="shelfAna"></div>
+      <p class="door">四重極の内部は <b>「四重極MSって何を見てる？」</b> でふるえる。</p>
+    </section>
+  </div>
+
+  <footer>
+    MSって何を見てる？ — 分離 × イオン化 × 質量分離の組み合わせ実験室<br>
+    <a href="https://yokobo-ai-lab.vercel.app" target="_blank" rel="noopener">© 2026 よこぼのAIラボ</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+const SEP = {
+  none:{name:"分離なし", sub:"直接導入", tags:["試料そのまま","連続"], phase:"そのまま"},
+  lc:{name:"LC", sub:"液体クロマトグラフィー", tags:["液体で出てくる","連続","不揮発でも可"], phase:"液体"},
+  gc:{name:"GC", sub:"ガスクロマトグラフィー", tags:["気体で出てくる","連続","揮発性が要る"], phase:"気体"},
+  ce:{name:"CE", sub:"キャピラリー電気泳動", tags:["液体・微量","連続","電荷で分ける"], phase:"液体"},
+};
+const ION = {
+  icp:{name:"ICP", sub:"誘導結合プラズマ", tags:["液体／気体→プラズマ","連続","大気圧"], brk:5, brkLabel:"原子まで壊す",
+       see:"元素だけ。分子の情報は消え、C・N・O の元素ピーク（m/z 12・14・16）しか残らない。"},
+  ei:{name:"EI", sub:"電子イオン化", tags:["気体・真空","連続","電子をぶつける"], brk:4, brkLabel:"フラグメントに割る",
+       see:"割れ方のパターン。分子イオン M⁺•（m/z 302）は弱く、フラグメントの並びが指紋になる。"},
+  ci:{name:"CI", sub:"化学イオン化", tags:["気体・真空","連続","試薬ガス経由"], brk:2, brkLabel:"穏やかに割る",
+       see:"分子量が読みやすい。[M+H]⁺（m/z 303）が強く、試薬ガス由来の付加イオンも出る。"},
+  esi:{name:"ESI", sub:"エレクトロスプレー", tags:["液体・大気圧","連続","液滴からそっと"], brk:1, brkLabel:"分子のまま",
+       see:"分子そのもの。[M+H]⁺（m/z 303）が主役で、大きな分子は多価イオンになって小さい m/z に収まる。"},
+  apci:{name:"APCI", sub:"大気圧化学イオン化", tags:["液体／気体・大気圧","連続","コロナ放電"], brk:2, brkLabel:"ほぼ分子のまま",
+       see:"[M+H]⁺（m/z 303）が主役。ESIより少し割れやすく、脱水ピーク（m/z 285）も見える。"},
+  maldi:{name:"MALDI", sub:"マトリックス支援レーザー脱離", tags:["固体スポット","パルス","レーザー一発"], brk:1, brkLabel:"分子のまま",
+       see:"[M+H]⁺（m/z 303）が主役。ただし低質量側にはマトリックス自身のピークが並ぶ。"},
+};
+const ANA = {
+  quad:{name:"四重極", sub:"クアッド", tags:["電場でふるう","スキャン型","定量・小型"], res:"unit",
+        strength:"選んだ m/z だけを通すふるい。安くて頑丈、定量の主力。"},
+  triple:{name:"三連四重極", sub:"トリプル", tags:["ふるう→割る→ふるう","スキャン型","定量・選択性"], res:"unit",
+        strength:"Q1で親イオンを選び、衝突室で割り、Q3で子イオンだけを見る。ノイズの中から目的物だけを数えられる。"},
+  tof:{name:"TOF", sub:"飛行時間型", tags:["到着時間で分ける","パルスと好相性","速い・広範囲"], res:"high",
+        strength:"加速して飛ばし、到着時間で分ける。一度に全質量を測れるので速い。"},
+  trap:{name:"イオントラップ", sub:"トラップ", tags:["閉じ込めてから出す","蓄積型","MSⁿ・小型"], res:"unit",
+        strength:"イオンを溜めてから順に出す。溜めた中でさらに割る MSⁿ ができる。"},
+  orbitrap:{name:"Orbitrap", sub:"オービトラップ", tags:["周回周波数で測る","蓄積型","高分解能・精密質量"], res:"ultra",
+        strength:"電極の周りを回る周波数から m/z を精密に測る。元素組成まで絞り込める。"},
+  magnetic:{name:"磁場型", sub:"セクター", tags:["磁場で曲げる","スキャン型","高分解能（古典）"], res:"high",
+        strength:"磁場で軌道を曲げ、曲がり方で分ける。高分解能の古典で、装置は大きく重い。"},
+};
+
+/* verdict: 0=成立 1=成立するが不利 2=不成立。既定は成立で、例外だけ書く */
+const SEP_ION = {
+  "lc|ei":{v:2, why:"LCは液体のまま出てくるのに、EIは真空の中で気体分子に電子をぶつける方式。液体を真空へ直接入れると溶媒が一気に気化して真空が保てない。この無理筋を解くために生まれたのが、大気圧でイオン化するESIやAPCI。"},
+  "lc|ci":{v:1, why:"液体を真空のCI源へ入れるのは本質的に無理筋。歴史的にはパーティクルビーム等の特殊インターフェースで繋いだ例はあるが、感度も安定性も悪く、現代ではESI／APCIに置き換わった。"},
+  "lc|maldi":{v:1, why:"MALDIは固体スポットにレーザーを当てる方式なので、流れ続けるLC出力をオンラインでは受けられない。フラクションを回収してプレートに点着するオフライン接続なら成立するが、時間分解能は失われる。"},
+  "gc|esi":{v:2, why:"GCは気体で出てくるのに、ESIは液体をスプレーして液滴からイオンを作る方式。気体には液滴がないので、イオン化の土台そのものが成立しない。"},
+  "gc|maldi":{v:2, why:"MALDIは固体スポット前提。気体で流れ出るGC出力をプレートに定着させる実用的な接続はなく、組み合わせとして成立しない。"},
+  "ce|ei":{v:2, why:"CEは液体（しかも微量流量）で出てくる。真空・気体前提のEIには繋げない。"},
+  "ce|ci":{v:2, why:"CEは液体で出てくる。真空・気体前提のCIには繋げない。"},
+  "ce|apci":{v:1, why:"CEの微量流量は、APCIが前提とする通常の液体流量よりずっと少ない。成立例はあるが感度面で不利で、CEの相方はほぼESI一択。"},
+  "ce|maldi":{v:1, why:"オンラインでは繋がらない。フラクション回収してプレートに点着するオフラインなら可。"},
+  "gc|icp":{v:0, why:"GC-ICP-MSは実在する。気体のままプラズマへ入れ、元素ごとに検出する「元素スペシエーション」の構成。分子は壊れるが、どの元素を含む化合物がいつ出たかは分かる。"},
+  "lc|icp":{v:0, why:"LC-ICP-MSも実在する。分離した化合物をプラズマで原子化し、元素で検出する構成。分子情報は失われるが、元素を含むピークだけを選択的に見られる。"},
+  "ce|icp":{v:0, why:"CE-ICP-MSも実在する。微量流量とプラズマ導入の相性には工夫が要るが、元素検出の選択性が活きる。"},
+  "gc|apci":{v:0, why:"GC-APCIは近年の実在構成。大気圧下で穏やかにイオン化するので、EIより分子イオンが残りやすい。"},
+};
+const ION_ANA = {
+  "maldi|quad":{v:1, why:"MALDIはレーザーの一発で全イオンが一度に出るパルス型、四重極は m/z を順にふるうスキャン型。スキャンが回ってくる前に大半のイオンが通り過ぎて捨てられる。"},
+  "maldi|triple":{v:1, why:"パルスで出たイオンの大半は、スキャン型の三連四重極が選び終わる前に消える。MALDIの相方は「全部を一度に測れる」TOFが本命。"},
+  "maldi|orbitrap":{v:1, why:"Orbitrapはイオンを溜めて周波数を測る蓄積型。パルスで一気に出るMALDIとはタイミングの相性が悪く、実例は限られる。"},
+  "maldi|magnetic":{v:1, why:"磁場型はスキャン型なので、パルスの大半を捨てることになる。歴史的な例はあるが、現代の選択肢ではない。"},
+  "esi|magnetic":{v:1, why:"磁場型の高分解能MSは、FABなど古いイオン化と組んだ時代の構成。連続で大量のイオンを出すESIとは相性が悪く、現代はOrbitrapやTOFがその座にいる。"},
+  "apci|magnetic":{v:1, why:"磁場型は古典の高分解能で、大気圧イオン化との組み合わせは現代的ではない。"},
+  "icp|trap":{v:1, why:"プラズマは連続で大量のイオンを出し続ける。溜めて測るトラップは空間電荷で飽和しやすく、実用機はない。"},
+  "icp|orbitrap":{v:1, why:"連続・大電流のプラズマと、溜めて周波数を測るOrbitrapは相性が悪い。実用機はなく、ICPの高分解能は磁場型（セクター）が担ってきた。"},
+  "ci|orbitrap":{v:1, why:"成立はするが実例は少ない。CIの出番はGC-MSで分子量確認をすることにあり、相方は四重極が中心。"},
+};
+const ALIAS = {
+  "gc|ei|quad":"通称 GC-MS。残留農薬や揮発性成分の定性・定量の定番。",
+  "gc|ei|tof":"GC-TOF-MS。速いピークも取りこぼさない。",
+  "gc|ei|magnetic":"高分解能GC-MSの古典。精密質量で元素組成を決める。",
+  "lc|esi|triple":"通称 LC-MS/MS。血中薬物濃度など、定量の王道。",
+  "lc|esi|orbitrap":"精密質量で未知物を同定する構成。",
+  "lc|esi|tof":"LC-TOF-MS。速さと精密質量の両取り。",
+  "lc|apci|quad":"LC-APCI-MS。ESIでイオン化しにくい低極性化合物向け。",
+  "none|maldi|tof":"MALDI-TOF-MS。微生物同定や高分子の質量測定で大活躍。",
+  "none|icp|quad":"ICP-MS。元素分析の定番そのもの。",
+  "none|icp|triple":"ICP-MS/MS。反応セルで干渉を除く元素分析。",
+  "none|icp|magnetic":"セクター型ICP-MS。元素の精密・高感度測定。",
+  "ce|esi|quad":"CE-ESI-MS。微量・高分離を活かす構成。",
+  "gc|apci|quad":"GC-APCI-MS。分子イオンを残したいGC分析の新しい選択肢。",
+  "none|esi|orbitrap":"直接導入の高分解能測定。分離なしでも精密質量は測れる。",
+};
+const ANA_SUFFIX = {quad:"MS", triple:"MS/MS", tof:"TOF-MS", trap:"MS（トラップ）", orbitrap:"Orbitrap-MS", magnetic:"MS（磁場型）"};
+
+const DEFAULT_SAMPLE = {
+  title:"試料：分子量 302 の薬らしい分子",
+  desc:'<span class="formula">C₁₆H₁₈N₂O₄</span>（M = 302）。同じ試料でも、組み合わせで「見えるもの」が変わる。',
+};
+const CASES = [
+  {id:"solvent", sep:"gc", ion:"ei", ana:"quad",
+   title:"残留溶媒・香料の同定", sample:"試料：トルエン（残留溶媒）",
+   sampleDesc:'<span class="formula">C₇H₈</span>（M = 92）。揮発性成分はGCで分けてEIで割る。',
+   why:"揮発するものはGCで分け、EIの割れ方パターンを指紋として同定する。",
+   spec:{range:[40,110], note:"トルエンのEIスペクトル。m/z 91（トロピリウムイオン）が基準ピーク、分子イオン92も残る。この並びが指紋。",
+         peaks:[[51,18,""],[63,14,""],[65,22,""],[77,16,""],[91,100,"基準ピーク"],[92,62,"M⁺•"]]}},
+  {id:"drug", sep:"lc", ion:"esi", ana:"triple",
+   title:"医薬品・血中薬物の定量（MRM）", sample:"試料：分子量 302 の薬らしい分子",
+   sampleDesc:'<span class="formula">C₁₆H₁₈N₂O₄</span>（M = 302）。生体試料のノイズの中からこれだけを数える。',
+   why:"壊さずイオン化し、二段階でふるうから、汚い試料でも目的物だけを定量できる。"},
+  {id:"impurity", sep:"lc", ion:"esi", ana:"orbitrap",
+   title:"不純物の同定（精密質量）", sample:"試料：未知の不純物ピーク",
+   sampleDesc:"正体不明の微量ピーク。精密質量から分子式を絞り込む。",
+   why:"Orbitrapの精密質量なら、m/z 303.1339 から分子式候補まで絞れる。"},
+  {id:"microbe", sep:"none", ion:"maldi", ana:"tof",
+   title:"微生物同定・タンパク質", sample:"試料：細菌コロニー（リボソームタンパク質）",
+   sampleDesc:"コロニーをプレートに塗って一発。数千〜1万の m/z にタンパク質のピーク群が出る。",
+   why:"大きな分子をパルスで一発で飛ばし、TOFで全部を一度に測る。ピーク群のパターンで菌種が分かる。",
+   spec:{range:[2000,11000], note:"微生物同定のMALDIスペクトル（模式）。リボソームタンパク質由来のピーク群のパターンをライブラリと照合する。",
+         peaks:[[2792,34,""],[3637,28,""],[4365,100,""],[5381,56,""],[6255,44,""],[7158,38,""],[9742,24,""]]}},
+  {id:"arsenic", sep:"lc", ion:"icp", ana:"quad",
+   title:"ヒ素スペシエーション", sample:"試料：ヒ素化合物の混合物",
+   sampleDesc:"As(III)・As(V)・アルセノベタイン。形で毒性がまったく違う。",
+   why:"形で毒性が違うので、LCで分けてからプラズマで原子化し、ヒ素（m/z 75）だけを検出する。",
+   spec:{mode:"chrom", range:[0,12], xlabel:"時間（分）", title:"クロマトグラム（m/z 75 で検出）",
+         note:"検出しているのはヒ素元素だけ。ピークの位置（保持時間）が「どの形か」を教えてくれる。",
+         peaks:[[2.1,72,"As(III)"],[4.3,38,"DMA"],[5.6,30,"MMA"],[7.8,88,"As(V)"],[10.2,100,"アルセノベタイン"]]}},
+  {id:"q3d", sep:"none", ion:"icp", ana:"quad",
+   title:"元素不純物の定量（ICH Q3D）", sample:"試料：医薬品原薬（酸分解液）",
+   sampleDesc:"Pb・Cd・As・Hg など、毒性のある元素が限度以下かを確認する。",
+   why:"分子情報は要らない。元素だけを高感度に数えるのがICP-MSの本業。",
+   spec:{range:[0,220], note:"元素不純物のICP-MSスペクトル（模式）。各元素の同位体ピークで定量する。",
+         peaks:[[51,30,"V"],[59,44,"Co"],[60,38,"Ni"],[75,66,"As"],[111,52,"Cd"],[202,58,"Hg"],[208,100,"Pb"]]}},
+  {id:"glycan", sep:"ce", ion:"esi", ana:"quad",
+   title:"糖鎖の分離・検出", sample:"試料：標識糖鎖の混合物",
+   sampleDesc:"荷電した糖鎖はCEで鋭く分かれる。微量でもESIでそのまま検出。",
+   why:"電荷を持つ分子はCEの分離が効く。出口の微量流量はESIと相性がよい。",
+   spec:{range:[800,2000], note:"糖鎖のESIスペクトル（模式）。[M+Na]⁺ が主に出るのが糖鎖らしい姿。",
+         peaks:[[966,26,""],[1257,48,""],[1485,100,"[M+Na]⁺"],[1687,36,""],[1850,20,""]]}},
+  {id:"pesticide", sep:"gc", ion:"apci", ana:"triple",
+   title:"農薬の定量", sample:"試料：食品中の残留農薬",
+   sampleDesc:"EIでは分子イオンが弱くて定量しにくい農薬成分。",
+   why:"APCIは穏やかなので分子イオンが残り、三連四重極のMRMで高感度定量できる。",
+   spec:{range:[80,340], note:"親イオン m/z 314 → 子イオンのMRMスペクトル（模式）。EIで割れすぎる成分ほどAPCIが効く。",
+         peaks:[[125,40,""],[168,100,"子イオン"],[209,34,""],[254,22,""],[314,14,"親イオン"]]}},
+];
+const state = {sep:"lc", ion:"esi", ana:"triple", whyOpen:false, caseId:null};
+
+function judge(sep, ion, ana){
+  const a = SEP_ION[sep+"|"+ion] || {v:0};
+  const b = ION_ANA[ion+"|"+ana] || {v:0};
+  const v = Math.max(a.v, b.v);
+  const reasons = [];
+  if(a.why) reasons.push(a.why);
+  if(b.why) reasons.push(b.why);
+  return {v, reasons, blockAt: a.v===2 ? "ion" : (b.v===2 ? "ana" : null),
+          lossAt: a.v===1 ? "ion" : (b.v===1 ? "ana" : null)};
+}
+function comboName(sep, ion, ana){
+  const sepPart = sep==="none" ? "" : SEP[sep].name + "-";
+  if(ion==="maldi" && ana==="tof") return sepPart + "MALDI-TOF-MS";
+  if(ion==="icp") return sepPart + "ICP-" + ANA_SUFFIX[ana];
+  return sepPart + ION[ion].name + "-" + ANA_SUFFIX[ana];
+}
+window.MSLAB = {judge, comboName, SEP, ION, ANA};
+
+/* ================= shelves ================= */
+function meterHTML(ion){
+  let segs = "";
+  for(let i=1;i<=5;i++){
+    const on = i<=ion.brk ? (ion.brk>=5 ? "seg on hot" : "seg on") : "seg";
+    segs += `<span class="${on}"></span>`;
+  }
+  return `<span class="meter" title="壊し方の強さ">${segs}<span>${ion.brkLabel}</span></span>`;
+}
+function buildShelf(elId, data, key, extra){
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  for(const [id, item] of Object.entries(data)){
+    const b = document.createElement("button");
+    b.className = "block" + (state[key]===id ? " sel" : "");
+    b.dataset.id = id;
+    b.setAttribute("aria-pressed", state[key]===id ? "true" : "false");
+    b.innerHTML = `<span class="name">${item.name}<small>${item.sub}</small></span>
+      <span class="tags">${item.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</span>
+      ${extra ? extra(item) : ""}`;
+    b.addEventListener("click", ()=>{ state[key]=id; state.whyOpen=false; state.caseId=null; render(); });
+    el.appendChild(b);
+  }
+}
+
+function activeCase(){ return CASES.find(c=>c.id===state.caseId) || null; }
+function buildCases(){
+  const el = document.getElementById("caseGrid");
+  el.innerHTML = "";
+  for(const c of CASES){
+    const b = document.createElement("button");
+    b.className = "case" + (state.caseId===c.id ? " sel" : "");
+    b.setAttribute("aria-pressed", state.caseId===c.id ? "true" : "false");
+    b.innerHTML = `<span class="t">${c.title}</span>
+      <div class="c">${comboName(c.sep,c.ion,c.ana)}</div>
+      <span class="d">${c.why}</span>`;
+    b.addEventListener("click", ()=>{
+      state.sep=c.sep; state.ion=c.ion; state.ana=c.ana;
+      state.caseId=c.id; state.whyOpen=false; render();
+    });
+    el.appendChild(b);
+  }
+}
+
+/* ================= spectrum ================= */
+/* peaks: [m/z, 相対強度, ラベル] */
+const SPECTRA = {
+  icp:{range:[0,40], note:"元素ピークのみ。分子量302の姿はどこにもない。C・N・Oは空気や溶媒由来のバックグラウンドも大きい。",
+       peaks:[[12,100,"C⁺"],[13,4,"¹³C⁺"],[14,38,"N⁺"],[16,72,"O⁺"],[18,9,"H₂O⁺"],[40,55,"Ar⁺（プラズマガス）"]]},
+  ei:{range:[40,330], note:"フラグメントのパターンが指紋。分子イオン302は弱いが、割れ方から構造が読める。",
+       peaks:[[77,42,""],[91,30,""],[105,58,""],[135,74,""],[167,100,"基準ピーク"],[198,46,""],[227,26,""],[256,34,""],[284,18,""],[302,14,"M⁺•"]]},
+  ci:{range:[40,360], note:"[M+H]⁺が強く分子量が読みやすい。試薬ガス（メタン）由来の付加イオンも出る。",
+       peaks:[[135,16,""],[167,22,""],[285,20,"[M+H−H₂O]⁺"],[303,100,"[M+H]⁺"],[304,18,"同位体"],[331,26,"[M+C₂H₅]⁺"],[343,14,"[M+C₃H₅]⁺"]]},
+  esi:{range:[100,650], note:"[M+H]⁺が主役。Na付加や二量体も出る。大きな分子なら多価イオンで小さいm/zに現れる。",
+       peaks:[[167,12,""],[285,8,""],[303,100,"[M+H]⁺"],[304,18,"同位体"],[325,30,"[M+Na]⁺"],[605,10,"[2M+H]⁺"]]},
+  apci:{range:[100,420], note:"[M+H]⁺が主役だが、ESIより少し割れる。脱水ピークが見える。",
+       peaks:[[167,24,""],[227,14,""],[285,38,"[M+H−H₂O]⁺"],[303,100,"[M+H]⁺"],[304,18,"同位体"]]},
+  maldi:{range:[100,420], note:"[M+H]⁺が主役。低質量側はマトリックス自身のピークで埋まる。",
+       peaks:[[137,44,"マトリックス"],[155,62,"マトリックス"],[273,20,""],[303,100,"[M+H]⁺"],[304,18,"同位体"],[325,36,"[M+Na]⁺"]]},
+};
+const TRIPLE_PRODUCTS = {
+  note:"Q1で親イオン m/z 303 を選び、衝突室で割った子イオンのスペクトル。割れ方が化合物の身分証になる。",
+  peaks:[[105,34,""],[135,66,""],[167,100,"子イオン"],[198,28,""],[227,16,""],[285,42,"[−H₂O]"]],
+};
+let specAnim = 0;
+function drawSpectrum(){
+  const cv = document.getElementById("spec");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const cs = getComputedStyle(document.documentElement);
+  const ink = cs.getPropertyValue("--ink").trim(), sub = cs.getPropertyValue("--sub").trim();
+  const line = cs.getPropertyValue("--line").trim(), accent = cs.getPropertyValue("--accent").trim();
+  const bad = cs.getPropertyValue("--bad").trim();
+  ctx.clearRect(0,0,W,H);
+  const j = judge(state.sep, state.ion, state.ana);
+  const padL=46, padR=16, padT=56, padB=44;
+  const plotW = W-padL-padR, plotH = H-padT-padB;
+  /* axes */
+  ctx.strokeStyle = line; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL,padT-8); ctx.lineTo(padL,padT+plotH); ctx.lineTo(padL+plotW,padT+plotH); ctx.stroke();
+  const caseSpec = (activeCase() && activeCase().spec) || null;
+  ctx.fillStyle = sub; ctx.font = "600 17px 'IBM Plex Mono',monospace";
+  ctx.fillText("相対強度", 4, padT-14);
+  ctx.textAlign = "right";
+  ctx.fillText(caseSpec && caseSpec.xlabel ? caseSpec.xlabel : "m/z", padL+plotW, H-8);
+  ctx.textAlign = "left";
+
+  if(j.v===2){
+    ctx.strokeStyle = bad; ctx.lineWidth = 2; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(padL, padT+plotH-3); ctx.lineTo(padL+plotW, padT+plotH-3); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = bad; ctx.font = "700 21px 'Zen Kaku Gothic New',sans-serif"; ctx.textAlign="center";
+    ctx.fillText("イオンが届かない — スペクトルは出ない", padL+plotW/2, padT+plotH/2);
+    ctx.textAlign="left";
+    return;
+  }
+  const spec = SPECTRA[state.ion];
+  const useTriple = !caseSpec && state.ana==="triple" && state.ion!=="icp";
+  const peaks = caseSpec ? caseSpec.peaks : useTriple ? TRIPLE_PRODUCTS.peaks : spec.peaks;
+  const range = caseSpec ? caseSpec.range : useTriple ? [80,320] : spec.range;
+  const res = ANA[state.ana].res;
+  const peakW = res==="ultra" ? 2.2 : res==="high" ? 3.4 : 6;
+  const grow = Math.min(1, specAnim);
+  const ease = 1-Math.pow(1-grow,3);
+  /* x ticks */
+  ctx.fillStyle = sub; ctx.font = "500 15px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+  const span = range[1]-range[0];
+  const step = span<=20 ? 2 : span<=50 ? 10 : span<=300 ? 50 : span<=1500 ? 250 : 2000;
+  for(let mz=Math.ceil(range[0]/step)*step; mz<=range[1]; mz+=step){
+    const x = padL + (mz-range[0])/span*plotW;
+    ctx.fillText(String(mz), x, padT+plotH+24);
+    ctx.strokeStyle = line; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,padT+plotH); ctx.lineTo(x,padT+plotH+5); ctx.stroke();
+  }
+  ctx.textAlign="left";
+  const dim = j.v===1 ? 0.45 : 1;
+  for(const [mz, inten, label] of peaks){
+    const x = padL + (mz-range[0])/span*plotW;
+    const h = inten/100*plotH*ease*dim;
+    const isBase = inten>=100;
+    if(caseSpec && caseSpec.mode==="chrom"){
+      const sigma = plotW*0.028;
+      ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.lineCap="round";
+      ctx.beginPath();
+      for(let px=x-sigma*3.2; px<=x+sigma*3.2; px+=3){
+        const yy = padT+plotH - h*Math.exp(-Math.pow(px-x,2)/(2*sigma*sigma));
+        px<=x-sigma*3.2+3 ? ctx.moveTo(px,yy) : ctx.lineTo(px,yy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 0.16; ctx.fillStyle = accent;
+      ctx.lineTo(x+sigma*3.2, padT+plotH); ctx.lineTo(x-sigma*3.2, padT+plotH); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.strokeStyle = isBase ? accent : sub;
+      ctx.lineWidth = peakW; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x, padT+plotH); ctx.lineTo(x, padT+plotH-h); ctx.stroke();
+    }
+    if(label && ease>0.6){
+      ctx.fillStyle = isBase ? accent : sub;
+      ctx.font = (isBase?"700 ":"600 ") + "15.5px 'Zen Kaku Gothic New',sans-serif";
+      ctx.textAlign = x > padL+plotW-90 ? "right" : "center";
+      ctx.fillText(label, x, Math.max(18, padT+plotH-h-10));
+      if(!(caseSpec && caseSpec.mode==="chrom")){
+        ctx.font = "600 14px 'IBM Plex Mono',monospace";
+        ctx.fillText(mz.toLocaleString("ja-JP"), x, Math.max(36, padT+plotH-h-30) > padT+plotH-h-10 ? padT+plotH-h-28 : 18);
+      }
+      ctx.textAlign="left";
+    }
+  }
+  if(res!=="unit" && ease>0.6 && !caseSpec){
+    ctx.fillStyle = accent; ctx.font="700 15px 'Zen Kaku Gothic New',sans-serif";
+    ctx.fillText(res==="ultra" ? "精密質量：303.1339（組成まで絞れる）" : "高分解能：同位体の細部まで分離", padL+4, 20);
+  }
+  if(j.v===1 && ease>0.6){
+    ctx.fillStyle = cs.getPropertyValue("--warn").trim();
+    ctx.font="700 15px 'Zen Kaku Gothic New',sans-serif";
+    ctx.fillText("信号は弱い（大半を捨てている）", padL+4, 20);
+  }
+}
+
+/* ================= render (text side) ================= */
+function render(){
+  buildCases();
+  const ac = activeCase();
+  document.getElementById("sampleTitle").textContent = ac ? ac.sample : DEFAULT_SAMPLE.title;
+  document.getElementById("sampleDesc").innerHTML = ac ? ac.sampleDesc : DEFAULT_SAMPLE.desc;
+  buildShelf("shelfSep", SEP, "sep", null);
+  buildShelf("shelfIon", ION, "ion", meterHTML);
+  buildShelf("shelfAna", ANA, "ana", null);
+  const j = judge(state.sep, state.ion, state.ana);
+  document.getElementById("comboName").textContent = comboName(state.sep, state.ion, state.ana);
+  const badge = document.getElementById("verdictBadge");
+  badge.textContent = ["成立","成立するが不利","不成立"][j.v];
+  badge.className = "badge " + ["ok","warn","bad"][j.v];
+  document.getElementById("comboAlias").textContent = ac
+    ? "事例：" + ac.title + " — " + ac.why
+    : (ALIAS[state.sep+"|"+state.ion+"|"+state.ana] || "");
+  const whyBtn = document.getElementById("whyBtn");
+  whyBtn.setAttribute("aria-expanded", state.whyOpen ? "true" : "false");
+  whyBtn.textContent = state.whyOpen ? "閉じる" : "なぜ？";
+  const panel = document.getElementById("whyPanel");
+  panel.className = "why" + (state.whyOpen ? " open" : "");
+  if(state.whyOpen){
+    const parts = [];
+    if(j.reasons.length) parts.push(j.reasons.map(r=>`<p>${r}</p>`).join(""));
+    else parts.push(`<p>${SEP[state.sep].name}の出口（${SEP[state.sep].phase}）と${ION[state.ion].name}の入り口、${ION[state.ion].name}の出方と${ANA[state.ana].name}の測り方が噛み合っている。</p>`);
+    if(j.v<2){
+      parts.push(`<p><span class="k">見えるもの：</span><span class="see">${ION[state.ion].see}</span></p>`);
+      parts.push(`<p><span class="k">${ANA[state.ana].name}の仕事：</span>${ANA[state.ana].strength}</p>`);
+    }
+    panel.innerHTML = parts.join("");
+  }
+  const useTriple = !(ac && ac.spec) && state.ana==="triple" && state.ion!=="icp";
+  document.getElementById("specNote").textContent =
+    j.v===2 ? "詰まっている場所は舞台の上で見える。理由は「なぜ？」で。" :
+    (ac && ac.spec ? ac.spec.note : useTriple ? TRIPLE_PRODUCTS.note : SPECTRA[state.ion].note);
+  document.querySelector(".spec-head h2").textContent =
+    (ac && ac.spec && ac.spec.title) ? ac.spec.title : "マススペクトル";
+  document.getElementById("specSub").textContent =
+    j.v===2 ? "" : ION[state.ion].name + " × " + ANA[state.ana].name;
+  specAnim = 0;
+  resetParticles();
+}
+document.getElementById("whyBtn").addEventListener("click", ()=>{
+  state.whyOpen = !state.whyOpen; render();
+});
+document.querySelectorAll("[data-preset]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const [sep,ion,ana] = btn.dataset.preset.split(",");
+    state.sep=sep; state.ion=ion; state.ana=ana; state.whyOpen=false; state.caseId=null;
+    render();
+  });
+});
+
+/* ================= stage ================= */
+const stage = document.getElementById("stage");
+const sctx = stage.getContext("2d");
+const SW = stage.width, SH = stage.height;
+/* module zones (x ranges) */
+const Z = {
+  sep:{x0:60,  x1:300},
+  ion:{x0:380, x1:620},
+  ana:{x0:700, x1:960},
+  det:{x0:990, x1:1080},
+};
+const LANE_Y = 215;
+let particles = [];
+let tick = 0;
+let detGlow = 0;
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function spawnParticle(burst){
+  const j = judge(state.sep, state.ion, state.ana);
+  particles.push({
+    x: 30 + Math.random()*20,
+    y: LANE_Y + (Math.random()-0.5)*56,
+    baseY: 0, vx: 1.5 + Math.random()*0.7,
+    seed: Math.random()*Math.PI*2,
+    mass: [77,105,135,167,198,256,302][Math.floor(Math.random()*7)],
+    charge: Math.random()<0.18 ? 2 : 1,
+    elem: ["C","N","O","C","C","H"][Math.floor(Math.random()*6)],
+    lost: false, lostT: 0, held: 0, burst: !!burst,
+    willLose: j.v===1 && Math.random()<0.72,
+    willPass: Math.random()<0.55,
+  });
+}
+function resetParticles(){
+  particles = [];
+  for(let i=0;i<16;i++){ spawnParticle(false); particles[i].x = 40 - i*46; }
+}
+let spawnTimer = 0, pulseTimer = 0;
+
+function updateParticles(){
+  const j = judge(state.sep, state.ion, state.ana);
+  tick++;
+  /* spawning: MALDI pulses, others continuous */
+  if(state.ion==="maldi" && j.blockAt!=="ion"){
+    pulseTimer--;
+    if(pulseTimer<=0){ pulseTimer = 170; for(let i=0;i<9;i++) spawnParticle(true); }
+  } else {
+    spawnTimer--;
+    if(spawnTimer<=0 && particles.length<30){ spawnTimer = 16; spawnParticle(false); }
+  }
+  const stallX = j.blockAt==="ion" ? Z.ion.x0-14 : j.blockAt==="ana" ? Z.ana.x0-14 : null;
+  const lossX  = j.lossAt==="ion" ? Z.ion.x0+30 : j.lossAt==="ana" ? Z.ana.x0+40 : null;
+  for(const p of particles){
+    if(p.lost){ p.lostT++; p.y += 1.1; continue; }
+    if(stallX!==null && p.x >= stallX-6 && p.x < stallX+40){
+      p.x += (stallX - p.x)*0.06 + Math.sin(tick*0.11+p.seed)*0.5;
+      p.y += Math.cos(tick*0.13+p.seed)*0.6;
+      if(Math.random()<0.004) p.lost = true;
+      continue;
+    }
+    if(lossX!==null && p.willLose && p.x>lossX && !p.passedLoss){ p.lost = true; continue; }
+    /* analyzer behaviors */
+    const inAna = p.x>Z.ana.x0 && p.x<Z.ana.x1;
+    if(inAna && j.blockAt===null){
+      if(state.ana==="quad" || state.ana==="triple"){
+        p.y += Math.sin(tick*0.55+p.seed)*2.4;
+        if(!p.willPass && p.x>Z.ana.x0+90 && Math.random()<0.05) p.lost = true;
+        if(state.ana==="triple" && p.x>Z.ana.x0+120 && !p.broken){
+          p.broken = true; p.mass = [105,135,167][Math.floor(Math.random()*3)];
+        }
+      } else if(state.ana==="tof"){
+        p.vx = 1.2 + (320-p.mass)/70;
+      } else if(state.ana==="trap"){
+        const cx=(Z.ana.x0+Z.ana.x1)/2;
+        if(p.x<cx-40){ /* approach */ }
+        else if(p.held<70){
+          p.held++;
+          const a = tick*0.09 + p.seed;
+          p.x = cx + Math.cos(a)*52; p.y = LANE_Y + Math.sin(a)*40;
+          continue;
+        } else { p.vx = 2.6; p.y += (LANE_Y-p.y)*0.08; }
+      } else if(state.ana==="orbitrap"){
+        const a = tick*0.16 + p.seed;
+        p.y = LANE_Y + Math.sin(a)*34;
+        p.vx = 1.05;
+      } else if(state.ana==="magnetic"){
+        const bend = (p.mass-190)/260;
+        p.y += bend*1.5;
+        if(Math.abs(p.y-LANE_Y)>95) p.lost = true;
+      }
+    }
+    if(p.x>=Z.ana.x1) p.y += (LANE_Y-p.y)*0.1;
+    p.x += p.vx;
+    if(p.x>Z.det.x0+18){ detGlow = 1; p.lost = true; p.lostT = 999; }
+  }
+  particles = particles.filter(p=>!(p.lost && (p.lostT>50 || p.y>SH-40)));
+  detGlow *= 0.94;
+}
+
+/* ---- drawing helpers ---- */
+function box(x,y,w,h,d,fill,edge){
+  sctx.fillStyle = fill; sctx.strokeStyle = edge; sctx.lineWidth = 2;
+  /* top */
+  sctx.beginPath();
+  sctx.moveTo(x,y); sctx.lineTo(x+d,y-d*0.55); sctx.lineTo(x+w+d,y-d*0.55); sctx.lineTo(x+w,y); sctx.closePath();
+  sctx.globalAlpha = 0.55; sctx.fill(); sctx.globalAlpha = 1; sctx.stroke();
+  /* side */
+  sctx.beginPath();
+  sctx.moveTo(x+w,y); sctx.lineTo(x+w+d,y-d*0.55); sctx.lineTo(x+w+d,y+h-d*0.55); sctx.lineTo(x+w,y+h); sctx.closePath();
+  sctx.globalAlpha = 0.75; sctx.fill(); sctx.globalAlpha = 1; sctx.stroke();
+  /* front */
+  sctx.fillRect(x,y,w,h); sctx.strokeRect(x,y,w,h);
+}
+function label(x, y, main, sub, color){
+  sctx.fillStyle = color; sctx.textAlign="center";
+  sctx.font = "900 25px 'Zen Kaku Gothic New',sans-serif";
+  sctx.fillText(main, x, y);
+  sctx.font = "700 16px 'Zen Kaku Gothic New',sans-serif";
+  sctx.globalAlpha = 0.75; sctx.fillText(sub, x, y+24); sctx.globalAlpha = 1;
+  sctx.textAlign="left";
+}
+function arrow(x0,x1,y,color,broken){
+  sctx.strokeStyle = color; sctx.lineWidth = 3.5; sctx.lineCap="round";
+  if(broken) sctx.setLineDash([7,8]);
+  sctx.beginPath(); sctx.moveTo(x0,y); sctx.lineTo(x1-10,y); sctx.stroke();
+  sctx.setLineDash([]);
+  sctx.fillStyle = color;
+  sctx.beginPath(); sctx.moveTo(x1,y); sctx.lineTo(x1-13,y-7); sctx.lineTo(x1-13,y+7); sctx.closePath(); sctx.fill();
+}
+
+function drawSepModule(cx, ink, sub, accent){
+  const y = LANE_Y;
+  sctx.strokeStyle = sub; sctx.lineWidth = 3; sctx.lineCap="round";
+  if(state.sep==="lc"){
+    /* column cylinder + pump lines */
+    sctx.fillStyle = accent; sctx.globalAlpha=.85;
+    sctx.fillRect(cx-16,y-88,32,150); sctx.globalAlpha=1;
+    sctx.strokeRect(cx-16,y-88,32,150);
+    sctx.beginPath(); sctx.ellipse(cx,y-88,16,6,0,0,Math.PI*2); sctx.stroke();
+    for(let i=0;i<4;i++){ const yy=y-66+i*36+((tick*1.4)%36);
+      sctx.fillStyle="#fff"; sctx.beginPath(); sctx.arc(cx,yy,4,0,Math.PI*2); sctx.fill(); }
+    sctx.beginPath(); sctx.moveTo(cx,y+62); sctx.lineTo(cx,y+86); sctx.lineTo(cx+70,y+86); sctx.stroke();
+  } else if(state.sep==="gc"){
+    /* oven + coil */
+    sctx.strokeRect(cx-72,y-78,144,140);
+    sctx.beginPath();
+    for(let a=0;a<Math.PI*7;a+=0.15){
+      const r = 46 - a*1.1, px = cx+Math.cos(a)*r, py = y-8+Math.sin(a)*r*0.78;
+      a===0 ? sctx.moveTo(px,py) : sctx.lineTo(px,py);
+    }
+    sctx.strokeStyle = accent; sctx.lineWidth=3.5; sctx.stroke();
+    sctx.fillStyle = "#e05555"; sctx.font="700 15px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("オーブン 250℃", cx, y+84); sctx.textAlign="left";
+  } else if(state.sep==="ce"){
+    sctx.beginPath(); sctx.moveTo(cx-86,y-40); sctx.lineTo(cx+86,y-40); sctx.strokeStyle=accent; sctx.lineWidth=2.5; sctx.stroke();
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.strokeRect(cx-104,y-40,26,64); sctx.strokeRect(cx+78,y-40,26,64);
+    sctx.fillStyle=accent; sctx.font="900 19px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("＋", cx-91, y-52); sctx.fillText("−", cx+91, y-52); sctx.textAlign="left";
+    for(let i=0;i<3;i++){ const px=cx-70+((tick*2+i*55)%150);
+      sctx.beginPath(); sctx.arc(px,y-40,4.5,0,Math.PI*2); sctx.fill(); }
+  } else {
+    /* vial + syringe */
+    sctx.strokeRect(cx-24,y-30,48,84);
+    sctx.fillStyle=accent; sctx.globalAlpha=.7; sctx.fillRect(cx-24,y+16,48,38); sctx.globalAlpha=1;
+    sctx.beginPath(); sctx.moveTo(cx+34,y-92); sctx.lineTo(cx+4,y-32); sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(cx+22,y-104); sctx.lineTo(cx+46,y-80); sctx.stroke();
+  }
+}
+function drawIonModule(cx, ink, sub, accent){
+  const y = LANE_Y;
+  sctx.lineCap="round";
+  if(state.ion==="icp"){
+    /* torch + flame tail to cone */
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.strokeRect(cx-108,y-26,64,52);
+    for(let i=0;i<3;i++){ sctx.beginPath(); sctx.ellipse(cx-76,y,10,30-i*3,0,0,Math.PI*2); sctx.stroke(); }
+    const flick = Math.sin(tick*0.35)*5;
+    const grad = sctx.createLinearGradient(cx-44,0,cx+96,0);
+    grad.addColorStop(0,"#fff3c4"); grad.addColorStop(0.35,"#ffb03a"); grad.addColorStop(1,"rgba(255,90,40,0.12)");
+    sctx.fillStyle=grad;
+    sctx.beginPath();
+    sctx.moveTo(cx-44,y-30); sctx.quadraticCurveTo(cx+30,y-20+flick,cx+98,y);
+    sctx.quadraticCurveTo(cx+30,y+20-flick,cx-44,y+30); sctx.closePath(); sctx.fill();
+    sctx.fillStyle="#fff8dd";
+    sctx.beginPath(); sctx.moveTo(cx-44,y-15); sctx.quadraticCurveTo(cx-2,y,cx+22,y);
+    sctx.quadraticCurveTo(cx-2,y,cx-44,y+15); sctx.closePath(); sctx.fill();
+    /* sampling cone */
+    sctx.fillStyle=sub;
+    sctx.beginPath(); sctx.moveTo(cx+98,y); sctx.lineTo(cx+122,y-20); sctx.lineTo(cx+122,y+20); sctx.closePath(); sctx.fill();
+    sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("約8,000K", cx+6, y-56); sctx.textAlign="left";
+  } else if(state.ion==="ei"){
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.strokeRect(cx-92,y-84,184,168);
+    sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.fillStyle=sub; sctx.textAlign="center";
+    sctx.fillText("真空", cx, y-96); sctx.textAlign="left";
+    /* filament */
+    sctx.strokeStyle="#e05555"; sctx.lineWidth=3.5;
+    sctx.beginPath();
+    for(let i=0;i<=6;i++){ const px=cx-70+i*9, py=y-52+((i%2)?-9:9); i===0?sctx.moveTo(px,py):sctx.lineTo(px,py); }
+    sctx.stroke();
+    /* electrons */
+    sctx.fillStyle=accent;
+    for(let i=0;i<7;i++){
+      const px=cx-66+((tick*5+i*26)%120), py=y-44+Math.sin(i*2.1+tick*0.2)*16;
+      sctx.beginPath(); sctx.arc(px,py,3.4,0,Math.PI*2); sctx.fill();
+      sctx.font="700 13px 'IBM Plex Mono',monospace"; sctx.fillText("e⁻",px+5,py-4);
+    }
+  } else if(state.ion==="ci"){
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.strokeRect(cx-92,y-84,184,168);
+    sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.fillStyle=sub; sctx.textAlign="center";
+    sctx.fillText("真空＋試薬ガス（メタン）", cx, y-96); sctx.textAlign="left";
+    sctx.fillStyle=accent;
+    for(let i=0;i<22;i++){
+      const px=cx-80+((i*37+tick*0.7)%165), py=y-66+((i*53)%132)+Math.sin(tick*0.05+i)*4;
+      sctx.globalAlpha=.55; sctx.beginPath(); sctx.arc(px,py,5,0,Math.PI*2); sctx.fill(); sctx.globalAlpha=1;
+    }
+  } else if(state.ion==="esi"){
+    sctx.strokeStyle=sub; sctx.lineWidth=4;
+    sctx.beginPath(); sctx.moveTo(cx-104,y-58); sctx.lineTo(cx-40,y-6); sctx.stroke();
+    sctx.font="900 18px 'Zen Kaku Gothic New',sans-serif"; sctx.fillStyle=accent; sctx.textAlign="center";
+    sctx.fillText("＋kV", cx-92, y-76); sctx.textAlign="left";
+    /* spray cone */
+    sctx.fillStyle=accent;
+    for(let i=0;i<26;i++){
+      const t=((tick*2.2+i*13)%110)/110;
+      const px=cx-38+t*118, py=y-4+(Math.sin(i*7.3)*t*52);
+      sctx.globalAlpha=1-t*0.5;
+      sctx.beginPath(); sctx.arc(px,py,3.6-t*1.6,0,Math.PI*2); sctx.fill();
+    }
+    sctx.globalAlpha=1;
+    sctx.fillStyle=sub;
+    sctx.beginPath(); sctx.moveTo(cx+86,y); sctx.lineTo(cx+112,y-24); sctx.lineTo(cx+112,y+24); sctx.closePath(); sctx.fill();
+    sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("大気圧", cx+10, y-72); sctx.textAlign="left";
+  } else if(state.ion==="apci"){
+    sctx.strokeStyle=sub; sctx.lineWidth=4;
+    sctx.beginPath(); sctx.moveTo(cx-104,y-40); sctx.lineTo(cx-30,y-40); sctx.stroke();
+    sctx.strokeRect(cx-30,y-58,86,36);
+    sctx.fillStyle="#e05555"; sctx.font="700 14px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("加熱気化", cx+13, y-68); sctx.textAlign="left";
+    /* corona needle */
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.beginPath(); sctx.moveTo(cx+44,y+66); sctx.lineTo(cx+58,y+8); sctx.stroke();
+    sctx.strokeStyle=accent; sctx.lineWidth=2.5;
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3+tick*0.08;
+      sctx.beginPath(); sctx.moveTo(cx+58,y+4);
+      sctx.lineTo(cx+58+Math.cos(a)*17, y+4+Math.sin(a)*17); sctx.stroke();
+    }
+    sctx.fillStyle=accent; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("コロナ放電", cx+58, y+92); sctx.textAlign="left";
+  } else if(state.ion==="maldi"){
+    /* plate */
+    sctx.fillStyle=sub;
+    sctx.fillRect(cx-88,y+52,176,14);
+    for(let r=0;r<2;r++) for(let c=0;c<6;c++){
+      sctx.fillStyle = (r===0&&c===2) ? accent : cssVar("--line");
+      sctx.beginPath(); sctx.ellipse(cx-66+c*27, y+44-r*4, 9, 4, 0, 0, Math.PI*2); sctx.fill();
+    }
+    sctx.fillStyle=sub; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("試料プレート（固体スポット）", cx, y+92); sctx.textAlign="left";
+    /* laser */
+    const firing = pulseTimer>158;
+    sctx.strokeStyle = firing ? "#e05555" : sub; sctx.lineWidth = firing?5:2.5;
+    sctx.beginPath(); sctx.moveTo(cx+86,y-96); sctx.lineTo(cx-12,y+42); sctx.stroke();
+    sctx.fillStyle = firing ? "#e05555" : sub;
+    sctx.font="900 16px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("レーザー", cx+88, y-108); sctx.textAlign="left";
+    if(firing){
+      sctx.fillStyle="rgba(255,190,60,.85)";
+      sctx.beginPath(); sctx.arc(cx-12,y+40,15+Math.sin(tick)*4,0,Math.PI*2); sctx.fill();
+    }
+  }
+}
+function drawAnaModule(cx, ink, sub, accent){
+  const y = LANE_Y;
+  sctx.lineCap="round";
+  const rods = (x0,x1)=>{
+    sctx.strokeStyle=sub; sctx.lineWidth=7;
+    for(const dy of [-30,-11,11,30]){
+      sctx.beginPath(); sctx.moveTo(x0,y+dy); sctx.lineTo(x1,y+dy); sctx.stroke();
+    }
+    sctx.strokeStyle=accent; sctx.lineWidth=2;
+    sctx.beginPath(); sctx.moveTo(x0,y); sctx.lineTo(x1,y); sctx.setLineDash([4,7]); sctx.stroke(); sctx.setLineDash([]);
+  };
+  if(state.ana==="quad"){ rods(cx-104,cx+104); }
+  else if(state.ana==="triple"){
+    rods(cx-118,cx-52); rods(cx+52,cx+118);
+    sctx.strokeStyle="#e05555"; sctx.lineWidth=3;
+    sctx.strokeRect(cx-40,y-40,80,80);
+    sctx.fillStyle="#e05555"; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("衝突室", cx, y-54);
+    sctx.fillText("Q1", cx-85, y+66); sctx.fillText("Q3", cx+85, y+66); sctx.textAlign="left";
+  }
+  else if(state.ana==="tof"){
+    sctx.strokeStyle=sub; sctx.lineWidth=3;
+    sctx.strokeRect(cx-118,y-52,236,104);
+    sctx.beginPath(); sctx.moveTo(cx+96,y-52); sctx.lineTo(cx+118,y); sctx.lineTo(cx+96,y+52); sctx.stroke();
+    sctx.fillStyle=sub; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("飛行管：軽いイオンほど速い", cx, y-68); sctx.textAlign="left";
+  }
+  else if(state.ana==="trap"){
+    sctx.strokeStyle=accent; sctx.lineWidth=6;
+    sctx.beginPath(); sctx.ellipse(cx,y,78,52,0,0,Math.PI*2); sctx.stroke();
+    sctx.strokeStyle=sub; sctx.lineWidth=4;
+    sctx.beginPath(); sctx.moveTo(cx-118,y); sctx.lineTo(cx-80,y); sctx.stroke();
+    sctx.beginPath(); sctx.moveTo(cx+80,y); sctx.lineTo(cx+118,y); sctx.stroke();
+    sctx.fillStyle=sub; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("閉じ込めてから出す", cx, y-72); sctx.textAlign="left";
+  }
+  else if(state.ana==="orbitrap"){
+    sctx.fillStyle=sub;
+    sctx.beginPath();
+    sctx.moveTo(cx-96,y); sctx.quadraticCurveTo(cx,y-34,cx+96,y);
+    sctx.quadraticCurveTo(cx,y+34,cx-96,y); sctx.fill();
+    sctx.strokeStyle=accent; sctx.lineWidth=2.5; sctx.setLineDash([5,6]);
+    sctx.beginPath(); sctx.ellipse(cx,y,112,50,0,0,Math.PI*2); sctx.stroke(); sctx.setLineDash([]);
+    sctx.fillStyle=sub; sctx.font="700 14.5px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("周回周波数 ＝ m/z", cx, y-72); sctx.textAlign="left";
+  }
+  else if(state.ana==="magnetic"){
+    sctx.strokeStyle=sub; sctx.lineWidth=26;
+    sctx.beginPath(); sctx.arc(cx-10,y,96,Math.PI*0.72,Math.PI*1.62); sctx.stroke();
+    sctx.strokeStyle=accent; sctx.lineWidth=2.5; sctx.setLineDash([5,6]);
+    sctx.beginPath(); sctx.arc(cx-10,y,62,Math.PI*0.85,Math.PI*1.55); sctx.stroke(); sctx.setLineDash([]);
+    sctx.fillStyle=sub; sctx.font="900 22px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("N", cx-88, y-88); sctx.fillText("S", cx-96, y+104); sctx.textAlign="left";
+  }
+}
+
+function drawParticle(p, ink, accent){
+  const j = judge(state.sep, state.ion, state.ana);
+  const ionized = p.x > Z.ion.x0+70 && j.blockAt!=="ion";
+  sctx.save();
+  if(p.lost) sctx.globalAlpha = Math.max(0, 0.55 - p.lostT*0.012);
+  if(!ionized){
+    /* neutral molecule cluster */
+    const cols = ["#5b7a99","#3fb2f2","#e05555","#5b7a99"];
+    const offs = [[-6,0],[4,-6],[6,6],[14,0]];
+    offs.forEach((o,i)=>{
+      sctx.fillStyle = p.lost ? "#8a97a8" : cols[i];
+      sctx.beginPath(); sctx.arc(p.x+o[0], p.y+o[1], i===3?4.5:6.5, 0, Math.PI*2); sctx.fill();
+    });
+  } else if(state.ion==="icp"){
+    const cols = {C:"#3a4a5f",N:"#3fb2f2",O:"#e05555",H:"#c8d4e2"};
+    sctx.fillStyle = p.lost ? "#8a97a8" : cols[p.elem];
+    sctx.beginPath(); sctx.arc(p.x,p.y,p.elem==="H"?4:6.5,0,Math.PI*2); sctx.fill();
+    sctx.fillStyle="#fff"; sctx.font="700 9px 'IBM Plex Mono',monospace"; sctx.textAlign="center";
+    sctx.fillText(p.elem, p.x, p.y+3); sctx.textAlign="left";
+    sctx.fillStyle=accent; sctx.font="700 12px 'IBM Plex Mono',monospace";
+    sctx.fillText("⁺", p.x+6, p.y-6);
+  } else if(state.ion==="ei" || p.broken){
+    const r = 3 + p.mass/70;
+    sctx.fillStyle = p.lost ? "#8a97a8" : "#e08a3c";
+    sctx.beginPath(); sctx.arc(p.x,p.y,r,0,Math.PI*2); sctx.fill();
+    sctx.fillStyle=accent; sctx.font="700 13px 'IBM Plex Mono',monospace";
+    sctx.fillText("⁺", p.x+r, p.y-r);
+  } else {
+    /* intact [M+H]+ (or 2+) */
+    const cols = ["#5b7a99","#3fb2f2","#e05555","#5b7a99"];
+    const offs = [[-6,0],[4,-6],[6,6],[14,0]];
+    offs.forEach((o,i)=>{
+      sctx.fillStyle = p.lost ? "#8a97a8" : cols[i];
+      sctx.beginPath(); sctx.arc(p.x+o[0], p.y+o[1], i===3?4.5:6.5, 0, Math.PI*2); sctx.fill();
+    });
+    sctx.fillStyle=accent; sctx.font="700 14px 'IBM Plex Mono',monospace";
+    sctx.fillText(p.charge===2 && state.ion==="esi" ? "2⁺" : "⁺", p.x+16, p.y-10);
+  }
+  sctx.restore();
+}
+
+function drawStage(){
+  const ink=cssVar("--ink"), sub=cssVar("--sub"), accent=cssVar("--accent");
+  const bg=cssVar("--stage-bg"), floor=cssVar("--stage-floor");
+  const mod=cssVar("--mod"), edge=cssVar("--mod-edge");
+  const bad=cssVar("--bad"), warn=cssVar("--warn"), ok=cssVar("--ok");
+  const j = judge(state.sep, state.ion, state.ana);
+  sctx.clearRect(0,0,SW,SH);
+  sctx.fillStyle=bg; sctx.fillRect(0,0,SW,SH);
+  /* floor */
+  sctx.fillStyle=floor;
+  sctx.beginPath();
+  sctx.moveTo(0,SH-96); sctx.lineTo(SW,SH-96); sctx.lineTo(SW,SH); sctx.lineTo(0,SH); sctx.closePath(); sctx.fill();
+  sctx.strokeStyle=edge; sctx.lineWidth=1; sctx.globalAlpha=.5;
+  for(let i=0;i<=10;i++){ sctx.beginPath(); sctx.moveTo(i*SW/10,SH-96); sctx.lineTo(i*SW/10-40,SH); sctx.stroke(); }
+  sctx.globalAlpha=1;
+  /* modules */
+  const mods = [
+    {z:Z.sep, name:SEP[state.sep].name, role:"1 分離", draw:drawSepModule},
+    {z:Z.ion, name:ION[state.ion].name, role:"2 イオン化", draw:drawIonModule},
+    {z:Z.ana, name:ANA[state.ana].name, role:"3 質量分離", draw:drawAnaModule},
+  ];
+  for(const m of mods){
+    const w = m.z.x1-m.z.x0;
+    box(m.z.x0, 92, w, 246, 26, mod, edge);
+    m.draw((m.z.x0+m.z.x1)/2, ink, sub, accent);
+    label((m.z.x0+m.z.x1)/2, SH-58, m.name, m.role, ink);
+  }
+  /* detector */
+  box(Z.det.x0, 140, Z.det.x1-Z.det.x0, 150, 20, mod, edge);
+  sctx.fillStyle = detGlow>0.15 ? ok : sub;
+  sctx.globalAlpha = 0.35 + detGlow*0.65;
+  sctx.beginPath(); sctx.arc((Z.det.x0+Z.det.x1)/2, LANE_Y, 17+detGlow*7, 0, Math.PI*2); sctx.fill();
+  sctx.globalAlpha=1;
+  label((Z.det.x0+Z.det.x1)/2, SH-58, "検出器", "数える", ink);
+  /* arrows */
+  arrow(Z.sep.x1+30, Z.ion.x0-6, LANE_Y, j.blockAt==="ion" ? bad : accent, j.blockAt==="ion");
+  arrow(Z.ion.x1+30, Z.ana.x0-6, LANE_Y, j.blockAt==="ana" ? bad : accent, j.blockAt==="ana");
+  arrow(Z.ana.x1+30, Z.det.x0-6, LANE_Y, accent, false);
+  /* stall mark */
+  if(j.blockAt){
+    const sx = j.blockAt==="ion" ? Z.ion.x0-24 : Z.ana.x0-24;
+    sctx.strokeStyle=bad; sctx.lineWidth=6; sctx.lineCap="round";
+    const r=15+Math.sin(tick*0.12)*2.5;
+    sctx.beginPath();
+    sctx.moveTo(sx-r,LANE_Y-72-r); sctx.lineTo(sx+r,LANE_Y-72+r);
+    sctx.moveTo(sx+r,LANE_Y-72-r); sctx.lineTo(sx-r,LANE_Y-72+r);
+    sctx.stroke();
+  }
+  if(j.v===1){
+    const lx = j.lossAt==="ion" ? Z.ion.x0+30 : Z.ana.x0+40;
+    sctx.fillStyle=warn; sctx.font="900 21px 'Zen Kaku Gothic New',sans-serif"; sctx.textAlign="center";
+    sctx.fillText("大半がここで消える", lx+30, 74); sctx.textAlign="left";
+  }
+  for(const p of particles) drawParticle(p, ink, accent);
+}
+
+function frame(){
+  if(!reduced){ updateParticles(); if(specAnim<1) specAnim += 0.03; }
+  else specAnim = 1;
+  drawStage();
+  drawSpectrum();
+  requestAnimationFrame(frame);
+}
+render();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
