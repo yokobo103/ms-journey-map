@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>旅マップ｜〇〇MSって結局なんなん？</title>
+<title>旅するMS｜分離×イオン化×質量分離の地図</title>
+<meta name="description" content="旅するMS｜分離×イオン化×質量分離の地図。1個の分子になって装置の中を旅し、〇〇MSって結局なんなん？に答える学習ツール。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -37,8 +38,9 @@
   a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:10px}
 
   header{margin:2px 0 18px}
-  h1{font-size:clamp(29px,5vw,42px);font-weight:900;letter-spacing:.02em;margin:0 0 5px}
-  h1 .q{color:var(--cyan)}
+  h1{font-size:clamp(29px,5vw,42px);font-weight:900;letter-spacing:.02em;margin:0 0 5px;line-height:1.25}
+  h1 .q{color:var(--cyan);font-size:.58em;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+  @media (max-width:560px){ h1 .q{display:block;margin-top:2px;white-space:normal} }
   .lead{color:var(--sub);font-size:15px;margin:0;max-width:44em}
   .lead b{color:var(--ink)}
 
@@ -216,12 +218,16 @@
     .card:has(> .card-link:hover){transform:none}
   }
 </style>
+<meta property="og:title" content="旅するMS｜分離×イオン化×質量分離の地図">
+<meta property="og:description" content="分離×イオン化×質量分離の組み合わせで「〇〇MSって結局なんなん？」に答える学習ツール。1個の分子目線で旅する7路線と原理の部屋。">
+<meta property="og:image" content="https://yokobo103.github.io/ms-journey-map/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <main>
   <header>
-    <h1>旅マップ<span class="q">｜〇〇MSって結局なんなん？</span></h1>
-    <p class="lead">答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
+    <h1>旅するMS<span class="q">｜分離×イオン化×質量分離の地図</span></h1>
+    <p class="lead">「〇〇MSって結局なんなん？」の答えは、<b>1個の分子になって装置の中を旅する</b>と見えてきます。まず地図で全体像をつかんで、路線を選んで乗って、気になった装置は原理の部屋でじっくりどうぞ。</p>
     <p class="legend" aria-hidden="true">
       <span class="lines"><i style="background:var(--cyan)"></i><i style="background:var(--amber)"></i><i style="background:var(--rose)"></i><i style="background:var(--green)"></i><i style="background:var(--violet)"></i><i style="background:var(--copper)"></i><i style="background:var(--plum)"></i></span>
       7つの路線
